@@ -23,8 +23,7 @@ Sidebar recomendada:
 3. Solicitações de informação
 4. Fluxo jurídico
 5. Banco de pareceres
-6. Compras e licitações
-7. Histórico (pode ser página própria ou filtro global)
+6. Histórico (pode ser página própria ou filtro global)
 
 No cabeçalho: título da página, breadcrumb quando aplicável, busca global simples e identificação “Usuário de demonstração — Assessoria Jurídica”. Não criar área administrativa complexa sem necessidade.
 
@@ -98,17 +97,7 @@ Cada etapa deve poder ser registrada manualmente pela Assessoria e entrar no his
 - Criar registro do tipo PARECER.
 - A busca por parecer semelhante (RS31) deve aparecer como “futura/não disponível nesta versão” somente se necessário; não criar botão que simule resultados inteligentes.
 
-### 4.8 Compras e licitações
-
-- Lista de processos associados a demandas.
-- Cadastro de processo, itens, especificações e requisitos obrigatórios.
-- Cadastro de propostas e fornecedores.
-- Tabela de verificação por requisito (atendido/não atendido/observação).
-- Mostrar elegibilidade e ordenação crescente por preço somente para elegíveis.
-- Destacar até três menores apenas quando a opção do processo estiver marcada.
-- Aviso visível: “A classificação é apoio à análise e não substitui a decisão do responsável”.
-
-### 4.9 Histórico
+### 4.8 Histórico
 
 - Linha do tempo ordenada por data/hora descendente ou ascendente, conforme clareza.
 - Mostrar ação, usuário, entidade, momento e detalhes.
@@ -128,7 +117,7 @@ Confirmações devem ser usadas para operações de mudança de estado, arquivam
 ## 6. Formulários e usabilidade
 
 - Rótulos sempre visíveis; não usar placeholder como único rótulo.
-- Formatos de data brasileiros (`dd/MM/yyyy`) e valores monetários em Real (`R$`).
+- Formatos de data brasileiros (`dd/MM/yyyy`).
 - Campos longos para descrição/observação.
 - Autopreenchimento de relacionamentos quando o usuário já está dentro de uma demanda.
 - Preservar valores preenchidos se houver erro de validação.

@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  active,
-  calculateDeadline,
-  deadlineAlert,
-  eligible,
-  rankProposals,
-} from "../lib/domain";
+import { active, calculateDeadline, deadlineAlert } from "../lib/domain";
 import { schemas } from "../lib/validation";
 describe("Prazos — RD01/RD02 e alertas RS16/RS26", () => {
   it("conta dias corridos excluindo o dia inicial", () =>
@@ -30,42 +24,6 @@ describe("Prazos — RD01/RD02 e alertas RS16/RS26", () => {
     expect(active("PROCURADORIA_AGUARDANDO_RESPOSTA")).toBe(true);
   });
 });
-describe("Elegibilidade — RD08/RD09", () => {
-  const requirements = [
-    { id: 1, required: true },
-    { id: 2, required: true },
-    { id: 3, required: false },
-  ];
-  it("não classifica sem requisitos e bloqueia avaliações incompletas", () => {
-    expect(eligible([], [])).toBe(false);
-    expect(eligible(requirements, [{ requirementId: 1, met: true }])).toBe(
-      false,
-    );
-  });
-  it("ordena apenas elegíveis, desconsidera complementares e desempata por ID", () => {
-    const evaluations = [
-      { requirementId: 1, met: true },
-      { requirementId: 2, met: true },
-      { requirementId: 3, met: false },
-    ];
-    const proposals = [
-      { id: 3, priceCents: 200, evaluations },
-      {
-        id: 1,
-        priceCents: 100,
-        evaluations: [
-          { requirementId: 1, met: true },
-          { requirementId: 2, met: false },
-        ],
-      },
-      { id: 4, priceCents: 150, evaluations },
-      { id: 2, priceCents: 150, evaluations },
-    ];
-    expect(rankProposals(requirements, proposals).map((p) => p.id)).toEqual([
-      2, 4, 3,
-    ]);
-  });
-});
 describe("Validação de entrada", () => {
   const data = {
     subject: "Demanda fictícia",
@@ -87,23 +45,7 @@ describe("Validação de entrada", () => {
       true,
     );
   });
-  it("rejeita preço zero e prazo fracionário", () => {
-    expect(
-      schemas.proposal.safeParse({
-        purchaseId: 1,
-        supplier: "Exemplo",
-        price: 0.001,
-        receivedOn: "2026-12-07",
-      }).success,
-    ).toBe(false);
-    expect(
-      schemas.proposal.safeParse({
-        purchaseId: 1,
-        supplier: "Exemplo",
-        price: 0,
-        receivedOn: "2026-12-07",
-      }).success,
-    ).toBe(false);
+  it("rejeita prazo fracionário", () => {
     expect(
       schemas.deadline.safeParse({
         demandId: 1,

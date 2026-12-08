@@ -15,14 +15,6 @@ const date = z
     return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
   }, "Data inexistente.");
 const optionalDate = z.union([date, z.literal("")]).optional();
-const number = z.coerce
-  .number()
-  .positive("Informe um valor maior que zero.")
-  .max(10000000);
-const bool = z.preprocess(
-  (v) => v === true || v === "on" || v === "true",
-  z.boolean(),
-);
 const deadlineFields = {
   days: z.coerce.number().int().min(1).max(3650),
   unit: z.enum(["CORRIDOS", "UTEIS"]),
@@ -133,41 +125,6 @@ export const schemas = {
     signature: z
       .enum(["AGUARDANDO", "ASSINADA", "DEVOLVIDA", "CANCELADA"])
       .default("AGUARDANDO"),
-  }),
-  purchase: z.object({
-    demandId: id,
-    reference: text,
-    description: text,
-    highlightThree: bool,
-  }),
-  purchaseSettings: z.object({ purchaseId: id, highlightThree: bool }),
-  item: z.object({
-    purchaseId: id,
-    description: text,
-    quantity: number,
-    unit: text,
-    specification: text,
-  }),
-  requirement: z.object({ purchaseId: id, description: text, required: bool }),
-  proposal: z.object({
-    purchaseId: id,
-    supplier: text,
-    contact: optional,
-    price: number.refine(
-      (n) =>
-        Number.isSafeInteger(Math.round(n * 100)) &&
-        Math.round(n * 100) >= 1 &&
-        Math.abs(n * 100 - Math.round(n * 100)) < 0.000001,
-      "Informe um preço com no máximo duas casas decimais.",
-    ),
-    receivedOn: date,
-    notes: optional,
-  }),
-  evaluation: z.object({
-    proposalId: id,
-    requirementId: id,
-    met: bool,
-    notes: optional,
   }),
   document: z.object({
     demandId: id,

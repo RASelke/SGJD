@@ -31,6 +31,8 @@ Se duas fontes divergirem, não esconda a divergência: siga a fonte de maior pr
 - Não armazene senhas em texto puro. A autenticação real não é requisito confirmado para este protótipo.
 - Mantenha os identificadores RU, RS, RNF, RD e RI nos comentários, documentação de rastreabilidade ou testes quando forem úteis.
 
+**Escopo da demonstração atual.** O módulo de compras e licitações está fora do protótipo. As orientações específicas desse módulo permanecem como referência acadêmica.
+
 ## Qualidade mínima
 - Código organizado por responsabilidade e com tipos explícitos.
 - Validação de formulários no cliente e no servidor, quando houver backend.

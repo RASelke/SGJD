@@ -34,16 +34,14 @@ export type Field = {
     | "date"
     | "number"
     | "select"
-    | "checkbox"
     | "file"
     | "email";
   required?: boolean;
   options?: Option[];
-  value?: string | number | boolean | null;
+  value?: string | number | null;
   hint?: string;
   min?: string | number;
   max?: number;
-  step?: string;
   full?: boolean;
 };
 export function AutoForm({
@@ -156,7 +154,7 @@ export function AutoForm({
         };
         return (
           <div
-            className={`field ${field.full || field.type === "textarea" ? "full" : ""} ${field.type === "checkbox" ? "check-field" : ""}`}
+            className={`field ${field.full || field.type === "textarea" ? "full" : ""}`}
             key={field.name}
           >
             <label htmlFor={id}>
@@ -179,12 +177,6 @@ export function AutoForm({
                 maxLength={10000}
                 defaultValue={String(field.value ?? "")}
               />
-            ) : field.type === "checkbox" ? (
-              <input
-                {...common}
-                type="checkbox"
-                defaultChecked={!!field.value}
-              />
             ) : field.type === "file" ? (
               <input
                 {...common}
@@ -198,7 +190,6 @@ export function AutoForm({
                 defaultValue={String(field.value ?? "")}
                 min={field.min}
                 max={field.max}
-                step={field.step}
                 maxLength={
                   field.type === "text" || !field.type ? 10000 : undefined
                 }

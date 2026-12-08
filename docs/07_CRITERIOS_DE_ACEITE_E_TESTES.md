@@ -37,9 +37,7 @@ O protótipo deve ser demonstrável de ponta a ponta. Cada botão principal deve
 | T15 | Registrar encaminhamento/manifestação/assinatura | Etapa e datas atualizadas e histórico registra cada ação | RS32–RS36, RS40, RD06 |
 | T16 | Cadastrar parecer | Parecer fica vinculado à demanda, com assunto, tipo de processo, palavras-chave e documento | RS27–RS28 |
 | T17 | Pesquisar parecer | Pesquisa por assunto, palavras-chave e tipo de processo retorna resultados e documentos | RS29–RS30 |
-| T18 | Cadastrar processo de compra/licitação | Processo, itens, especificações e critérios obrigatórios ficam associados à demanda | RS37, RD08 |
-| T19 | Avaliar propostas | Cada requisito é marcado; proposta só é elegível se todos os obrigatórios forem atendidos | RS38, RD08 |
-| T20 | Ordenar propostas | Apenas elegíveis entram na lista crescente de preço; as três menores são destacadas apenas quando aplicável | RS39, RD09 |
+| T18–T20 | Compras e licitações | Fora do protótipo | RS37–RS39, RD08–RD09 |
 | T21 | Visualizar Dashboard | Contadores e gráficos refletem os registros atuais, sem números fixos | RS41 |
 | T22 | Conferir histórico | Eventos aparecem em ordem temporal, com autor, ação, data/hora e detalhes | RS14, RS36, RS40, RNF04 |
 
@@ -57,7 +55,7 @@ O protótipo deve ser demonstrável de ponta a ponta. Cada botão principal deve
 
 O agente deve produzir, se o ambiente permitir:
 
-- capturas de tela do Dashboard, lista de demandas, detalhe, solicitação/resposta, banco de pareceres e compras/licitações;
+- capturas de tela do Dashboard, lista de demandas, detalhe, solicitação/resposta, banco de pareceres e fluxo jurídico;
 - resultado dos testes automatizados;
 - roteiro manual de demonstração;
 - lista de limitações conhecidas;

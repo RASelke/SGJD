@@ -39,12 +39,6 @@ async function demand(tx: Tx, id: number, mustBeActive = false) {
     );
   return record;
 }
-async function purchase(tx: Tx, id: number) {
-  const record = await tx.purchase.findUnique({ where: { id } });
-  if (!record) throw new DomainError("Processo não encontrado.");
-  await demand(tx, record.demandId, true);
-  return record;
-}
 async function addDeadline(
   tx: Tx,
   demandId: number,
@@ -365,153 +359,6 @@ export async function execute(action: ActionName, raw: unknown) {
           );
           return { message: "Etapa registrada manualmente no fluxo jurídico." };
         }
-        case "purchase": {
-          const data = schemas.purchase.parse(raw);
-          await demand(tx, data.demandId, true);
-          const record = await tx.purchase.create({ data });
-          await audit(
-            tx,
-            data.demandId,
-            "Processo de compra cadastrado",
-            "Processo",
-            record.id,
-            JSON.stringify(data),
-          );
-          return {
-            message:
-              "Processo cadastrado. Inclua itens e critérios obrigatórios.",
-            purchaseId: record.id,
-          };
-        }
-        case "purchaseSettings": {
-          const data = schemas.purchaseSettings.parse(raw);
-          const record = await purchase(tx, data.purchaseId);
-          await tx.purchase.update({
-            where: { id: record.id },
-            data: { highlightThree: data.highlightThree },
-          });
-          await audit(
-            tx,
-            record.demandId,
-            "Regra de classificação atualizada",
-            "Processo",
-            record.id,
-            JSON.stringify({
-              anterior: record.highlightThree,
-              novo: data.highlightThree,
-            }),
-          );
-          return { message: "Regra de destaque atualizada." };
-        }
-        case "item": {
-          const data = schemas.item.parse(raw);
-          const parent = await purchase(tx, data.purchaseId);
-          const record = await tx.purchaseItem.create({ data });
-          await audit(
-            tx,
-            parent.demandId,
-            "Item de compra cadastrado",
-            "Item",
-            record.id,
-            JSON.stringify(data),
-          );
-          return { message: "Item incluído no processo." };
-        }
-        case "requirement": {
-          const data = schemas.requirement.parse(raw);
-          const parent = await purchase(tx, data.purchaseId);
-          const record = await tx.requirement.create({ data });
-          await audit(
-            tx,
-            parent.demandId,
-            "Requisito do edital cadastrado",
-            "Requisito",
-            record.id,
-            JSON.stringify(data),
-          );
-          return {
-            message:
-              "Requisito incluído. Reavalie as propostas para este critério.",
-          };
-        }
-        case "proposal": {
-          const data = schemas.proposal.parse(raw);
-          const parent = await purchase(tx, data.purchaseId);
-          const supplier = await tx.supplier.create({
-            data: { name: data.supplier, contact: data.contact },
-          });
-          const record = await tx.proposal.create({
-            data: {
-              purchaseId: parent.id,
-              supplierId: supplier.id,
-              priceCents: Math.round(data.price * 100),
-              receivedOn: data.receivedOn,
-              notes: data.notes,
-            },
-          });
-          await audit(
-            tx,
-            parent.demandId,
-            "Proposta cadastrada",
-            "Proposta",
-            record.id,
-            JSON.stringify(data),
-          );
-          return {
-            message: "Proposta registrada; avalie os critérios manualmente.",
-          };
-        }
-        case "evaluation": {
-          const data = schemas.evaluation.parse(raw);
-          const proposal = await tx.proposal.findUnique({
-            where: { id: data.proposalId },
-          });
-          const requirement = await tx.requirement.findUnique({
-            where: { id: data.requirementId },
-          });
-          if (
-            !proposal ||
-            !requirement ||
-            proposal.purchaseId !== requirement.purchaseId
-          )
-            throw new DomainError(
-              "Proposta e requisito devem pertencer ao mesmo processo.",
-            );
-          const parent = await purchase(tx, proposal.purchaseId);
-          const before = await tx.evaluation.findUnique({
-            where: {
-              proposalId_requirementId: {
-                proposalId: proposal.id,
-                requirementId: requirement.id,
-              },
-            },
-          });
-          const record = await tx.evaluation.upsert({
-            where: {
-              proposalId_requirementId: {
-                proposalId: proposal.id,
-                requirementId: requirement.id,
-              },
-            },
-            create: { ...data, purchaseId: parent.id, author: config.userName },
-            update: {
-              met: data.met,
-              notes: data.notes,
-              author: config.userName,
-            },
-          });
-          await audit(
-            tx,
-            parent.demandId,
-            "Proposta avaliada",
-            "Avaliação",
-            record.id,
-            JSON.stringify({ anterior: before, novo: data }),
-          );
-          return {
-            message: "Avaliação manual salva; classificação recalculada.",
-          };
-        }
         default:
           throw new DomainError("Operação não disponível.");
       }
@@ -534,13 +381,6 @@ export async function getData() {
         },
         responses: { orderBy: { id: "desc" } },
         flows: { orderBy: { id: "asc" } },
-        purchase: {
-          include: {
-            items: true,
-            requirements: true,
-            proposals: { include: { supplier: true, evaluations: true } },
-          },
-        },
       },
     }),
     db.contact.findMany({ orderBy: { name: "asc" } }),
@@ -584,4 +424,3 @@ export async function getData() {
 }
 export type Snapshot = Awaited<ReturnType<typeof getData>>;
 export type DemandView = Snapshot["demands"][number];
-export type PurchaseView = NonNullable<DemandView["purchase"]>;

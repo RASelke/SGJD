@@ -8,13 +8,17 @@ if (!response.ok)
 const data = await response.json();
 const demand = data.demands.find((d) => d.requests.some((r) => r.response));
 const request = demand?.requests.find((r) => r.response);
-const purchase = data.demands.find((d) => d.purchase)?.purchase;
-if (!demand || !request || !purchase)
+const legalCase = data.demands.find((d) =>
+  d.flows.some((f) => f.stage === "ASSINATURA"),
+);
+if (!demand || !request || !legalCase)
   throw new Error(
     "Execute o seed para disponibilizar os cenários de demonstração.",
   );
 await mkdir("docs/evidencias", { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  channel: process.env.SGDJ_BROWSER_CHANNEL || undefined,
+});
 try {
   const page = await browser.newPage({
     viewport: { width: 1512, height: 982 },
@@ -24,7 +28,7 @@ try {
     [`/demandas/${demand.id}?aba=documentos`, "02-dossie-desktop"],
     [`/solicitacoes/${request.id}`, "03-solicitacao-resposta"],
     ["/pareceres", "04-pareceres"],
-    [`/compras/${purchase.id}`, "05-compras-classificacao"],
+    [`/demandas/${legalCase.id}?aba=fluxo`, "05-fluxo-juridico"],
     ["/demandas?q=minuta", "06-demandas-filtradas"],
     ["/", "07-painel-mobile"],
     ["/demandas?q=nenhum-registro-de-evidencia", "08-demandas-mobile-vazio"],

@@ -28,7 +28,6 @@ Essa combinação permite executar a aplicação localmente sem depender de cont
 - `features/solicitacoes/`: solicitações e respostas.
 - `features/fluxo-juridico/`: encaminhamentos e assinatura.
 - `features/pareceres/`: banco e pesquisa.
-- `features/compras/`: processos, itens, critérios e propostas.
 - `features/dashboard/`: indicadores.
 - `lib/`: validações, datas, formatação, utilitários e contexto de sessão demo.
 - `prisma/`: schema, migrations e seed.
@@ -44,13 +43,13 @@ A IA pode adaptar os diretórios ao padrão estabelecido pelo repositório, desd
 3. **Persistência:** acessa o SQLite via Prisma.
 4. **Armazenamento de arquivos:** salva conteúdo binário fora do banco e mantém metadados/relação no banco.
 
-Não colocar regras de prazo, elegibilidade ou status apenas em componentes visuais. A lógica deve ficar em funções/serviços que possam ser testados.
+Não colocar regras de prazo ou status apenas em componentes visuais. A lógica deve ficar em funções/serviços que possam ser testados.
 
 ## 5. Persistência e transações
 
 - Usar SQLite local para que o protótipo mantenha dados após reiniciar.
 - Criar migrations e seed idempotente.
-- Ao criar ou alterar demanda, solicitação, resposta, prazo, encaminhamento ou avaliação, persistir a alteração e o evento de histórico na mesma transação quando possível.
+- Ao criar ou alterar demanda, solicitação, resposta, prazo ou encaminhamento, persistir a alteração e o evento de histórico na mesma transação quando possível.
 - Gerar identificador de demanda com unicidade garantida no banco, não somente no navegador.
 - Não hard-delete de demandas, respostas e eventos históricos.
 - Não commitar anexos pessoais; usar somente arquivos fictícios de demonstração.
@@ -108,6 +107,6 @@ O `README.md` gerado no repositório deve incluir pré-requisitos, configuraçã
 - Não implantar em cloud ou infraestrutura do IFC.
 - Não criar autenticação institucional.
 - Não construir sistema de e-mail ou mensageria.
-- Não chamar LLM/API para interpretar pareceres, documentos ou propostas.
+- Não chamar LLM/API para interpretar pareceres ou documentos.
 - Não implementar busca semântica de similaridade (RS31).
 - Não otimizar prematuramente para escala institucional ou alta disponibilidade.

@@ -14,9 +14,9 @@ Criar pelo menos:
 
 ### Demandas
 
-1. **DMD-0001 — Análise de minuta de contrato de serviços**: em Assessoria, com prazo próximo do vencimento, origem E-mail.
+1. **DMD-0001 — Análise de minuta de termo de cooperação**: em Assessoria, com prazo próximo do vencimento, origem E-mail.
 2. **DMD-0002 — Consulta administrativa de unidade acadêmica**: aguardando manifestação da Procuradoria, origem SIGAA, com uma solicitação pendente.
-3. **DMD-0003 — Processo de aquisição de equipamentos**: demanda de compras/licitações com itens, requisitos e pelo menos quatro propostas de demonstração.
+3. **DMD-0003 — Consulta sobre registro de atividade de extensão**: em Assessoria, com prazo registrado e origem presencial.
 4. **DMD-0004 — Orientação administrativa concluída**: concluída e disponível para consulta histórica, com um parecer vinculado.
 5. **DMD-0005 — Solicitação com resposta recebida**: demanda com solicitação concluída e resposta/documento anexado.
 
@@ -24,7 +24,7 @@ Os códigos, assuntos e descrições são ilustrativos. Não inserir conteúdo j
 
 ### Solicitações
 
-- Uma pendente, com destinatário “Setor de Compras — Campus Demonstração”, prazo configurado e vinculada a DMD-0002.
+- Uma pendente, com destinatário “Unidade de Apoio Acadêmico — Campus Demonstração”, prazo configurado e vinculada a DMD-0002.
 - Uma concluída/respondida, com resposta fictícia e documento demonstrativo, vinculada a DMD-0005.
 
 ### Fluxo jurídico
@@ -34,18 +34,6 @@ Para uma das demandas, registrar encaminhamento fictício à Procuradoria e mani
 ### Pareceres
 
 Criar dois ou três pareceres fictícios, vinculados a demandas, com assunto, palavras-chave, tipo de processo e documento de exemplo. A pesquisa deve encontrar resultados por assunto e palavra-chave.
-
-### Compras/licitações
-
-Para DMD-0003:
-- cadastrar processo fictício;
-- cadastrar pelo menos um item;
-- cadastrar três ou quatro requisitos obrigatórios;
-- cadastrar quatro propostas com valores variados;
-- configurar ao menos uma proposta como não elegível (um requisito obrigatório não atendido);
-- deixar pelo menos três propostas elegíveis para demonstrar a ordenação e o destaque opcional das três menores.
-
-Os nomes de fornecedores devem ser genéricos, como “Fornecedor Alfa”, “Fornecedor Beta”, “Fornecedor Gama” e “Fornecedor Delta”. Não utilizar CNPJ real.
 
 ## 3. Dados relativos a prazos
 
@@ -67,8 +55,7 @@ Usar uma função de data central e documentar que as datas relativas são apena
 5. **Solicitação:** cadastrar uma solicitação de informação para um setor/campus de demonstração; depois registrar uma resposta fictícia e mostrar a vinculação.
 6. **Fluxo jurídico:** registrar encaminhamento para Procuradoria e manifestação recebida; registrar etapa de Reitoria/assinatura manual.
 7. **Pareceres:** cadastrar ou pesquisar um parecer por assunto/palavra-chave e abrir o documento.
-8. **Compras/licitações:** mostrar critérios obrigatórios, marcar uma proposta como não elegível, ordenar somente as elegíveis e destacar as três menores quando configurado.
-9. **Histórico:** retornar à demanda e mostrar a sequência de eventos criada durante a demonstração.
+8. **Histórico:** retornar à demanda e mostrar a sequência de eventos criada durante a demonstração.
 
 ## 5. Preparação antes de apresentar
 

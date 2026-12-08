@@ -4,7 +4,7 @@ import { unlink, rm, writeFile } from "node:fs/promises";
 import { db } from "../lib/db";
 import { execute, getData } from "../lib/services";
 import { getDocument, saveDocument } from "../lib/files";
-import { rankProposals, today } from "../lib/domain";
+import { today } from "../lib/domain";
 import { seed } from "../prisma/seed";
 let demandId: number;
 let contactId: number;
@@ -52,11 +52,6 @@ describe("Serviços com SQLite real e migração", () => {
     const data = await getData();
     expect(data.metrics.overdue).toBeGreaterThan(0);
     expect(data.metrics.near).toBeGreaterThan(0);
-    const purchase = data.demands.find((d) => d.purchase)!.purchase!;
-    expect(purchase.proposals).toHaveLength(4);
-    expect(
-      rankProposals(purchase.requirements, purchase.proposals),
-    ).toHaveLength(3);
   });
   it("T01/T02/T04: valida, gera códigos únicos e persiste edição com auditoria", async () => {
     await expect(
@@ -223,59 +218,6 @@ describe("Serviços com SQLite real e migração", () => {
         (r) => r.type === "PARECER" && r.keywords.includes("sintético"),
       );
     expect(records).toHaveLength(1);
-  });
-  it("T18/T19/T20: cadastro, avaliação e classificação refletem critérios novos", async () => {
-    const result = (await execute("purchase", {
-      demandId,
-      reference: "TESTE-001",
-      description: "Processo sintético",
-      highlightThree: true,
-    })) as { purchaseId: number };
-    const purchaseId = result.purchaseId;
-    await execute("item", {
-      purchaseId,
-      description: "Item sintético",
-      quantity: 2,
-      unit: "unidades",
-      specification: "Especificação fictícia",
-    });
-    await execute("requirement", {
-      purchaseId,
-      description: "Garantia fictícia",
-      required: true,
-    });
-    await execute("proposal", {
-      purchaseId,
-      supplier: "Fornecedor de teste",
-      price: 100,
-      receivedOn: today(),
-    });
-    let p = (await getData()).demands.find((d) => d.id === demandId)!.purchase!;
-    expect(rankProposals(p.requirements, p.proposals)).toHaveLength(0);
-    await execute("evaluation", {
-      proposalId: p.proposals[0].id,
-      requirementId: p.requirements[0].id,
-      met: true,
-    });
-    p = (await getData()).demands.find((d) => d.id === demandId)!.purchase!;
-    expect(rankProposals(p.requirements, p.proposals)).toHaveLength(1);
-    await execute("requirement", {
-      purchaseId,
-      description: "Novo critério obrigatório",
-      required: true,
-    });
-    p = (await getData()).demands.find((d) => d.id === demandId)!.purchase!;
-    expect(rankProposals(p.requirements, p.proposals)).toHaveLength(0);
-    const foreign = await db.requirement.findFirstOrThrow({
-      where: { purchaseId: { not: purchaseId } },
-    });
-    await expect(
-      execute("evaluation", {
-        proposalId: p.proposals[0].id,
-        requirementId: foreign.id,
-        met: true,
-      }),
-    ).rejects.toThrow(/mesmo processo/);
   });
   it("T05/T06/T21/T22: encerramento preserva dossiê e métricas vêm do banco", async () => {
     await execute("status", {

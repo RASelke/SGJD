@@ -40,7 +40,6 @@ model Demand {
   documents Document[]
   flows Flow[]
   events Event[]
-  purchase Purchase?
 }
 model Deadline {
   id Int @id @default(autoincrement())
@@ -129,63 +128,4 @@ model Event {
   details String
   createdAt String
   @@index([demandId, createdAt])
-}
-model Purchase {
-  id Int @id @default(autoincrement())
-  demandId Int @unique
-  demand Demand @relation(fields: [demandId], references: [id], onDelete: Restrict)
-  reference String
-  description String
-  highlightThree Boolean @default(false)
-  items PurchaseItem[]
-  requirements Requirement[]
-  proposals Proposal[]
-}
-model PurchaseItem {
-  id Int @id @default(autoincrement())
-  purchaseId Int
-  purchase Purchase @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
-  description String
-  quantity Float
-  unit String
-  specification String
-}
-model Requirement {
-  id Int @id @default(autoincrement())
-  purchaseId Int
-  purchase Purchase @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
-  description String
-  required Boolean @default(true)
-  evaluations Evaluation[]
-  @@unique([id, purchaseId])
-}
-model Supplier {
-  id Int @id @default(autoincrement())
-  name String
-  contact String
-  proposals Proposal[]
-}
-model Proposal {
-  id Int @id @default(autoincrement())
-  purchaseId Int
-  purchase Purchase @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
-  supplierId Int
-  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Restrict)
-  priceCents Int
-  receivedOn String
-  notes String
-  evaluations Evaluation[]
-  @@unique([id, purchaseId])
-}
-model Evaluation {
-  id Int @id @default(autoincrement())
-  purchaseId Int
-  proposalId Int
-  proposal Proposal @relation(fields: [proposalId, purchaseId], references: [id, purchaseId], onDelete: Restrict)
-  requirementId Int
-  requirement Requirement @relation(fields: [requirementId, purchaseId], references: [id, purchaseId], onDelete: Restrict)
-  met Boolean
-  notes String
-  author String
-  @@unique([proposalId, requirementId])
 }

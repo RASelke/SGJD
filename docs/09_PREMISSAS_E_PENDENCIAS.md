@@ -4,7 +4,7 @@
 
 - O produto é um sistema web para apoiar a Assessoria Jurídica.
 - O ator principal é o Usuário da Assessoria Jurídica.
-- O sistema deve cobrir demandas, origem, documentos, status, prazos, solicitações/respostas, pareceres, fluxo institucional, compras/licitações, histórico e Dashboard.
+- O protótipo cobre demandas, origem, documentos, status, prazos, solicitações/respostas, pareceres, fluxo institucional, histórico e Dashboard.
 - Os requisitos RS01–RS41 e as regras RD01–RD09 estão descritos em `01_REQUISITOS_COMPLETOS.md`.
 - E-mail, SIGAA e assinatura externa dependem de validação técnica; existe fallback manual (RI05).
 - RS31 é evolução futura.
@@ -27,7 +27,6 @@ Estas decisões servem para o agente entregar uma aplicação coerente sem inter
 | Cancelamento | Modelar como status, não como tipo de resposta | Corrige ambiguidade do enum preliminar |
 | Feriados | Calendário configurável inicialmente sem feriados presumidos | Abrangência institucional ainda não definida |
 | Limite de anexos | Usar limite técnico configurável e documentar o valor default | Formatos/tamanho ainda não foram definidos |
-| Compras | Elegibilidade calculada apenas a partir das avaliações manuais de requisitos obrigatórios | Não usar IA para avaliar propostas |
 | Integrações | Registro manual e indicação “integração não configurada” | API/credenciais não estão disponíveis/confirmadas |
 
 ## 3. Pontos a validar com professor/usuário antes de uma versão institucional
@@ -40,14 +39,13 @@ Estas decisões servem para o agente entregar uma aplicação coerente sem inter
 6. Como funciona a assinatura do Reitor e qual plataforma deve ser considerada?
 7. Quais formatos e tamanhos máximos de anexos serão aceitos?
 8. Qual será a política institucional de armazenamento, backup e recuperação?
-9. Em quais processos se aplica a identificação das três propostas elegíveis de menor preço?
-10. O modelo de parecer como tipo de resposta atende ao fluxo real ou deve ser uma entidade independente?
+9. O modelo de parecer como tipo de resposta atende ao fluxo real ou deve ser uma entidade independente?
 
 ## 4. Limites explícitos da demonstração
 
-- Não usar dados reais de processos, pessoas, documentos ou fornecedores.
+- Não usar dados reais de processos, pessoas ou documentos.
 - Não afirmar que existe autenticação, criptografia operacional, backup ou controle de acesso de produção apenas porque a interface tem controles visuais.
 - Não afirmar integração com serviços institucionais.
-- Não afirmar que o sistema analisa juridicamente documentos ou escolhe vencedor de licitação.
+- Análise jurídica de documentos e módulo de compras e licitações ficam fora do protótipo.
 - Não implementar RS31.
 - Não esconder as decisões provisórias; exibir limitações no README e na documentação da aplicação.

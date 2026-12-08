@@ -682,14 +682,6 @@ export function DemandDetail({ demand }: { demand: DemandView }) {
                 />
               </Disclosure>
             )}
-            {demand.purchase && (
-              <Link
-                className="button secondary"
-                href={`/compras/${demand.purchase.id}`}
-              >
-                Abrir processo de compra / licitação →
-              </Link>
-            )}
           </>
         )}
         {tab === "documentos" && (

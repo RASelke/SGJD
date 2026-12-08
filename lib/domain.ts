@@ -53,8 +53,6 @@ export function timeLabel(value: string) {
     timeZone: "America/Sao_Paulo",
   }).format(new Date(value));
 }
-export const money = (cents: number) =>
-  (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 export function addDays(base: string, days: number) {
   const d = new Date(base + "T12:00:00Z");
   d.setUTCDate(d.getUTCDate() + days);
@@ -90,28 +88,4 @@ export function deadlineAlert(
   if (due < base) return "Atrasada";
   if (due <= addDays(base, threshold)) return "Próxima do vencimento";
   return "No prazo";
-}
-// RD08–RD09: sem requisitos obrigatórios, não há classificação.
-export function eligible(
-  requirements: { id: number; required: boolean }[],
-  evaluations: { requirementId: number; met: boolean }[],
-) {
-  const required = requirements.filter((r) => r.required);
-  return (
-    required.length > 0 &&
-    required.every((r) =>
-      evaluations.some((e) => e.requirementId === r.id && e.met),
-    )
-  );
-}
-export function rankProposals<
-  T extends {
-    id: number;
-    priceCents: number;
-    evaluations: { requirementId: number; met: boolean }[];
-  },
->(requirements: { id: number; required: boolean }[], proposals: T[]) {
-  return proposals
-    .filter((p) => eligible(requirements, p.evaluations))
-    .sort((a, b) => a.priceCents - b.priceCents || a.id - b.id);
 }

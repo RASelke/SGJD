@@ -2,10 +2,8 @@
 import { useState } from "react";
 import { historyDetails } from "@/lib/history";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { active, dateLabel, stages, statuses, timeLabel } from "@/lib/domain";
 import {
-  AutoForm,
   Badge,
   DeadlineBadge,
   DemandTable,
@@ -732,46 +730,5 @@ export function HistoryPage() {
         <HistoryList action={action} date={date} author={author} />
       </section>
     </>
-  );
-}
-export function PurchaseCreate() {
-  const { data } = useApp();
-  const router = useRouter();
-  return (
-    <Disclosure title="Cadastrar processo de compra / licitação">
-      <AutoForm
-        action="purchase"
-        submit="Criar processo"
-        onDone={(result) => router.push(`/compras/${result.purchaseId}`)}
-        fields={[
-          {
-            name: "demandId",
-            label: "Demanda de origem",
-            type: "select",
-            required: true,
-            options: data.demands
-              .filter((d) => active(d.status) && !d.purchase)
-              .map((d) => ({ value: d.id, label: `${d.code} · ${d.subject}` })),
-            hint: "Crie uma demanda antes de registrar o processo.",
-          },
-          {
-            name: "reference",
-            label: "Referência fictícia do processo",
-            required: true,
-          },
-          {
-            name: "description",
-            label: "Descrição do processo",
-            type: "textarea",
-            required: true,
-          },
-          {
-            name: "highlightThree",
-            label: "Destacar as três menores propostas elegíveis",
-            type: "checkbox",
-          },
-        ]}
-      />
-    </Disclosure>
   );
 }

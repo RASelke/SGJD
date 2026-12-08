@@ -41,7 +41,7 @@ Entregar à IA de programação contexto suficiente para construir o protótipo 
 
 - aplicação web com navegação em português brasileiro;
 - persistência local de dados e anexos fictícios;
-- Dashboard, Demandas, Solicitações, Fluxo Jurídico, Pareceres, Compras/Licitações e Histórico;
+- Dashboard, Demandas, Solicitações, Fluxo Jurídico, Pareceres e Histórico;
 - fluxos principais funcionais;
 - dados sintéticos para demonstração;
 - instruções de execução;

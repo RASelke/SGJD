@@ -27,9 +27,9 @@ export async function seed() {
       const contact = await tx.contact.create({
         data: {
           name: "Contato de demonstração",
-          sector: "Setor de Compras",
+          sector: "Unidade de Apoio Acadêmico",
           campus: "Campus Demonstração",
-          email: "compras@example.test",
+          email: "apoio-academico@example.test",
         },
       });
       await tx.contact.create({
@@ -44,10 +44,10 @@ export async function seed() {
       const receivedOn = addDays(base, -14);
       const cases = [
         [
-          "Análise de minuta de contrato de serviços",
+          "Análise de minuta de termo de cooperação",
           "ASSESSORIA",
           "EMAIL",
-          "Contratos",
+          "Cooperação institucional",
         ],
         [
           "Consulta administrativa de unidade acadêmica",
@@ -56,10 +56,10 @@ export async function seed() {
           "Consulta administrativa",
         ],
         [
-          "Processo de aquisição de equipamentos",
+          "Consulta sobre registro de atividade de extensão",
           "ASSESSORIA",
           "PRESENCIAL",
-          "Compras e licitações",
+          "Extensão acadêmica",
         ],
         [
           "Orientação administrativa concluída",
@@ -77,7 +77,7 @@ export async function seed() {
           "Revisão documental aguardando assinatura",
           "REITORIA_AGUARDANDO_ASSINATURA",
           "CORREIO",
-          "Contratos",
+          "Cooperação institucional",
         ],
         [
           "Consulta cancelada para demonstração",
@@ -185,7 +185,7 @@ export async function seed() {
         "Solicitação registrada",
         "Solicitação",
         pending.id,
-        "Destinatário fictício · Setor de Compras · Campus Demonstração.",
+        "Destinatário fictício · Unidade de Apoio Acadêmico · Campus Demonstração.",
       );
       const answered = await tx.informationRequest.create({
         data: {
@@ -238,8 +238,8 @@ export async function seed() {
         [
           0,
           "Registro de referência sobre minuta",
-          "minuta, contrato, serviços",
-          "Contratos",
+          "minuta, cooperação, parceria",
+          "Cooperação institucional",
         ],
         [
           7,
@@ -338,112 +338,6 @@ export async function seed() {
           doc.id,
           "Arquivo de exemplo gerado com texto fictício.",
         );
-      }
-      const purchase = await tx.purchase.create({
-        data: {
-          demandId: demands[2].id,
-          reference: "DEMO-COMPRA-001",
-          description: "Aquisição de equipamentos de demonstração",
-          highlightThree: true,
-        },
-      });
-      await audit(
-        tx,
-        demands[2].id,
-        "Processo de compra cadastrado",
-        "Processo",
-        purchase.id,
-        "Processo fictício com destaque das três menores elegíveis.",
-      );
-      const item = await tx.purchaseItem.create({
-        data: {
-          purchaseId: purchase.id,
-          description: "Estação de trabalho fictícia",
-          quantity: 5,
-          unit: "unidades",
-          specification:
-            "Equipamento genérico para demonstração. Memória e garantia segundo critérios fictícios.",
-        },
-      });
-      await audit(
-        tx,
-        demands[2].id,
-        "Item de compra cadastrado",
-        "Item",
-        item.id,
-        "Cinco equipamentos fictícios.",
-      );
-      const requirements = [];
-      for (const description of [
-        "Memória mínima especificada",
-        "Garantia de 12 meses",
-        "Entrega no prazo definido",
-      ]) {
-        const r = await tx.requirement.create({
-          data: { purchaseId: purchase.id, description, required: true },
-        });
-        requirements.push(r);
-        await audit(
-          tx,
-          demands[2].id,
-          "Requisito do edital cadastrado",
-          "Requisito",
-          r.id,
-          description,
-        );
-      }
-      for (const [i, [name, priceCents]] of [
-        ["Fornecedor Alfa", 1850000],
-        ["Fornecedor Beta", 1725000],
-        ["Fornecedor Gama", 1990000],
-        ["Fornecedor Delta", 1500000],
-      ].entries()) {
-        const supplier = await tx.supplier.create({
-          data: {
-            name: String(name),
-            contact: `fornecedor${i + 1}@example.test`,
-          },
-        });
-        const p = await tx.proposal.create({
-          data: {
-            purchaseId: purchase.id,
-            supplierId: supplier.id,
-            priceCents: Number(priceCents),
-            receivedOn: addDays(base, -2),
-            notes: "Proposta fictícia para avaliação manual.",
-          },
-        });
-        await audit(
-          tx,
-          demands[2].id,
-          "Proposta cadastrada",
-          "Proposta",
-          p.id,
-          `${name}; ${priceCents} centavos.`,
-        );
-        for (const [ri, r] of requirements.entries()) {
-          const met = !(i === 3 && ri === 1);
-          const e = await tx.evaluation.create({
-            data: {
-              purchaseId: purchase.id,
-              proposalId: p.id,
-              requirementId: r.id,
-              met,
-              notes: met
-                ? "Atendimento registrado manualmente no cenário fictício."
-                : "Garantia insuficiente no exemplo fictício.",
-              author: config.userName,
-            },
-          });
-          await audit(
-            tx,
-            demands[2].id,
-            "Proposta avaliada",
-            "Avaliação",
-            e.id,
-            `${name}: ${r.description}: ${met ? "atendido" : "não atendido"}.`,
-          );
-        }
       }
       await audit(
         tx,

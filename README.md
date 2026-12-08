@@ -48,7 +48,6 @@ npm start
 - Solicitações para contatos fictícios, resposta vinculada à origem e atualização da pendência.
 - Fluxo manual Procuradoria → manifestação → Reitoria → assinatura externa.
 - Parecer como resposta do tipo PARECER, com assunto, palavras-chave, tipo e documentos.
-- Compras com itens, requisitos, fornecedores, propostas, avaliação manual e classificação das elegíveis por preço. Destaque das três menores configurável.
 - Histórico somente leitura com filtros por evento, data e autor.
 
 ## Configuração e persistência
@@ -64,7 +63,7 @@ npm start
 
 `db:migrate`, `db:seed` e `db:reset` aceitam `.env` opcional. Variáveis já definidas no terminal têm prioridade. `db:migrate` prepara o arquivo SQLite sem truncá-lo e aplica migrações versionadas. Depois de preparado o arquivo, `npx prisma migrate deploy` também aplica essas migrações.
 
-Seed transacional e idempotente: oito demandas em diferentes estados, duas solicitações, três pareceres, oito documentos sintéticos e um processo com quatro propostas, três elegíveis. Datas próximas/atrasadas são relativas à **primeira carga**. Reexecutar preserva registros. Para nova carga relativa, configure outro banco e outro diretório de uploads sem remover o banco anterior.
+Seed transacional e idempotente: oito demandas em diferentes estados, duas solicitações, três pareceres e oito documentos sintéticos. Datas próximas/atrasadas são relativas à **primeira carga**. Reexecutar preserva registros. Para nova carga relativa, configure outro banco e outro diretório de uploads sem remover o banco anterior.
 
 Banco, uploads, `.env`, caches e relatórios temporários não são versionados. Para reiniciar a demonstração use `npm run db:reset` (descarta os registros locais). Mudanças de calendário não reescrevem prazos anteriores.
 
@@ -108,7 +107,7 @@ Com o servidor aberto, `npm run evidencias` gera novamente as oito capturas em `
 | --- | --- |
 | `app/` | Rotas Next.js, APIs, layout e estilos |
 | `components/` | Interface e formulários por módulo |
-| `lib/domain.ts` | Datas, alertas, elegibilidade e ranking |
+| `lib/domain.ts` | Datas, alertas e etapas |
 | `lib/validation.ts` | Schemas cliente/servidor |
 | `lib/services.ts` | Regras e transações com auditoria |
 | `lib/files.ts` | Upload e recuperação por ID |

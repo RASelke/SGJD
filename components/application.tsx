@@ -8,7 +8,6 @@ import {
   MessageSquareText,
   GitBranch,
   BookOpen,
-  ShoppingBag,
   History,
   Scale,
   Menu,
@@ -32,7 +31,6 @@ import {
   NewDemandPage,
   RequestDetail,
 } from "./demands";
-import { PurchasesPage } from "./purchases";
 const navigation = [
   { href: "/", label: "Painel", icon: LayoutDashboard },
   { href: "/demandas", label: "Demandas", icon: FolderClosed },
@@ -43,7 +41,6 @@ const navigation = [
   },
   { href: "/fluxo", label: "Fluxo jurídico", icon: GitBranch },
   { href: "/pareceres", label: "Banco de pareceres", icon: BookOpen },
-  { href: "/compras", label: "Compras e licitações", icon: ShoppingBag },
   { href: "/historico", label: "Histórico", icon: History },
 ];
 export function Application() {
@@ -125,8 +122,6 @@ export function Application() {
     }
     if (moduleName === "pareceres" && (!parts[1] || id))
       return <OpinionsPage responseId={id} />;
-    if (moduleName === "compras" && (!parts[1] || id))
-      return <PurchasesPage purchaseId={id} />;
     if (moduleName === "fluxo" && !parts[1]) return <FlowPage />;
     if (moduleName === "historico" && !parts[1]) return <HistoryPage />;
     return (
