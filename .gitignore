@@ -1,0 +1,9 @@
+node_modules/
+.next/
+*.tsbuildinfo
+.env
+storage/*
+!storage/.gitkeep
+prisma/*.db*
+test-results/
+playwright-report/

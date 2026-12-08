@@ -1,0 +1,191 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url = env("DATABASE_URL")
+}
+model User {
+  id String @id
+  name String
+  events Event[]
+  documents Document[]
+}
+model Contact {
+  id Int @id @default(autoincrement())
+  name String
+  sector String
+  campus String
+  email String?
+  demands Demand[]
+  requests InformationRequest[]
+}
+model Demand {
+  id Int @id @default(autoincrement())
+  code String @unique
+  subject String
+  description String
+  processType String
+  origin String
+  originDetails String
+  receivedOn String
+  status String @default("ASSESSORIA")
+  contactId Int?
+  contact Contact? @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  createdAt String
+  updatedAt String
+  deadlines Deadline[]
+  requests InformationRequest[]
+  responses Response[]
+  documents Document[]
+  flows Flow[]
+  events Event[]
+  purchase Purchase?
+}
+model Deadline {
+  id Int @id @default(autoincrement())
+  demandId Int
+  demand Demand @relation(fields: [demandId], references: [id], onDelete: Restrict)
+  days Int
+  unit String
+  baseOn String
+  dueOn String
+  reason String
+  previousId Int? @unique
+  previous Deadline? @relation("DeadlineVersions", fields: [previousId], references: [id], onDelete: Restrict)
+  next Deadline? @relation("DeadlineVersions")
+  createdAt String
+  author String
+}
+model InformationRequest {
+  id Int @id @default(autoincrement())
+  demandId Int
+  demand Demand @relation(fields: [demandId], references: [id], onDelete: Restrict)
+  subject String
+  content String
+  contactId Int
+  contact Contact @relation(fields: [contactId], references: [id], onDelete: Restrict)
+  sentOn String
+  dueOn String?
+  receivedOn String?
+  status String @default("PENDENTE")
+  response Response?
+  documents Document[]
+  @@unique([id, demandId])
+}
+model Response {
+  id Int @id @default(autoincrement())
+  demandId Int
+  demand Demand @relation(fields: [demandId], references: [id], onDelete: Restrict)
+  requestId Int? @unique
+  request InformationRequest? @relation(fields: [requestId, demandId], references: [id, demandId], onDelete: Restrict)
+  sender String
+  type String
+  subject String
+  content String
+  receivedOn String
+  keywords String @default("")
+  processType String @default("")
+  documents Document[]
+  @@unique([requestId, demandId])
+  @@unique([id, demandId])
+}
+model Document {
+  id Int @id @default(autoincrement())
+  demandId Int
+  demand Demand @relation(fields: [demandId], references: [id], onDelete: Restrict)
+  requestId Int?
+  request InformationRequest? @relation(fields: [requestId, demandId], references: [id, demandId], onDelete: Restrict)
+  responseId Int?
+  response Response? @relation(fields: [responseId, demandId], references: [id, demandId], onDelete: Restrict)
+  originalName String
+  storedName String @unique
+  mime String
+  size Int
+  type String
+  createdAt String
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+}
+model Flow {
+  id Int @id @default(autoincrement())
+  demandId Int
+  demand Demand @relation(fields: [demandId], references: [id], onDelete: Restrict)
+  stage String
+  occurredOn String
+  destination String
+  notes String
+  signature String?
+}
+model Event {
+  id Int @id @default(autoincrement())
+  demandId Int
+  demand Demand @relation(fields: [demandId], references: [id], onDelete: Restrict)
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  action String
+  entity String
+  entityId String
+  details String
+  createdAt String
+  @@index([demandId, createdAt])
+}
+model Purchase {
+  id Int @id @default(autoincrement())
+  demandId Int @unique
+  demand Demand @relation(fields: [demandId], references: [id], onDelete: Restrict)
+  reference String
+  description String
+  highlightThree Boolean @default(false)
+  items PurchaseItem[]
+  requirements Requirement[]
+  proposals Proposal[]
+}
+model PurchaseItem {
+  id Int @id @default(autoincrement())
+  purchaseId Int
+  purchase Purchase @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+  description String
+  quantity Float
+  unit String
+  specification String
+}
+model Requirement {
+  id Int @id @default(autoincrement())
+  purchaseId Int
+  purchase Purchase @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+  description String
+  required Boolean @default(true)
+  evaluations Evaluation[]
+  @@unique([id, purchaseId])
+}
+model Supplier {
+  id Int @id @default(autoincrement())
+  name String
+  contact String
+  proposals Proposal[]
+}
+model Proposal {
+  id Int @id @default(autoincrement())
+  purchaseId Int
+  purchase Purchase @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+  supplierId Int
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  priceCents Int
+  receivedOn String
+  notes String
+  evaluations Evaluation[]
+  @@unique([id, purchaseId])
+}
+model Evaluation {
+  id Int @id @default(autoincrement())
+  purchaseId Int
+  proposalId Int
+  proposal Proposal @relation(fields: [proposalId, purchaseId], references: [id, purchaseId], onDelete: Restrict)
+  requirementId Int
+  requirement Requirement @relation(fields: [requirementId, purchaseId], references: [id, purchaseId], onDelete: Restrict)
+  met Boolean
+  notes String
+  author String
+  @@unique([proposalId, requirementId])
+}
