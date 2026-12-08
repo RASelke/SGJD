@@ -121,4 +121,4 @@ Com o servidor aberto, `npm run evidencias` gera novamente as oito capturas em `
 - [Decisões e divergências](docs/DECISOES_TECNICAS.md)
 - [Limitações](docs/LIMITACOES_DO_PROTOTIPO.md)
 
-Integrações de e-mail, SIGAA e assinatura são manuais; RS31 é futuro. Sem autenticação institucional, decisão jurídica ou escolha automática de vencedor. Não homologado para uso real. Referências acadêmicas originais foram preservadas.
+Integrações de e-mail, SIGAA e assinatura são manuais. RS31 está previsto para uma versão futura. Sem autenticação institucional ou decisão jurídica. Não homologado para uso real. Referências acadêmicas originais foram preservadas.
