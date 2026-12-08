@@ -8,6 +8,18 @@ Pré-requisitos: Node.js 22.16 ou superior compatível, npm e navegador moderno.
 
 Na raiz do projeto:
 
+Windows (PowerShell):
+
+```powershell
+Copy-Item .env.example .env
+npm install
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
+
+Linux/macOS (bash):
+
 ```bash
 cp .env.example .env
 npm install
@@ -16,15 +28,15 @@ npm run db:seed
 npm run dev
 ```
 
-Abrir **http://127.0.0.1:3000**. Preserve `.env` se já existir. Não são necessárias credenciais institucionais.
+Abrir **http://127.0.0.1:3000**. Preserve `.env` se já existir (sem `.env`, o padrão `file:../storage/sgdj.db` é usado). Não são necessárias credenciais institucionais.
 
-Neste ambiente Node/npm foram preparados temporariamente em `/tmp`, pois não estavam instalados. Na sessão atual, antes dos comandos npm, use:
+Para reensaiar a demonstração do zero (apaga banco e anexos locais, migra e semeia de novo):
 
 ```bash
-export PATH="/tmp/node-v22.16.0-linux-x64/bin:$PATH"
+npm run db:reset
 ```
 
-O runtime temporário pode desaparecer após reiniciar o computador. Instale Node.js para uso permanente. As dependências já instaladas estão em `node_modules/`.
+Atenção: `db:reset` descarta os registros criados no banco local configurado.
 
 Para executar a versão compilada:
 
@@ -60,7 +72,7 @@ npm start
 
 Seed transacional e idempotente: oito demandas em diferentes estados, duas solicitações, três pareceres, oito documentos sintéticos e um processo com quatro propostas, três elegíveis. Datas próximas/atrasadas são relativas à **primeira carga**. Reexecutar preserva registros. Para nova carga relativa, configure outro banco e outro diretório de uploads sem remover o banco anterior.
 
-Banco, uploads, `.env`, caches e relatórios temporários não são versionados. Não apagar `storage/` para reiniciar uma demonstração sem preservar seus registros. Mudanças de calendário não reescrevem prazos anteriores.
+Banco, uploads, `.env`, caches e relatórios temporários não são versionados. Para reiniciar a demonstração use `npm run db:reset` (descarta os registros locais). Mudanças de calendário não reescrevem prazos anteriores.
 
 ## Validação
 
@@ -75,15 +87,11 @@ npm run test:e2e
 
 Vitest usa SQLite e uploads temporários. Playwright inicia a versão compilada na porta **3100**, com outro banco/diretório temporários. Não modifica a demonstração da porta 3000. Execute `build` antes do E2E e mantenha 3100 livre.
 
-Neste ambiente o navegador está em `/tmp/sgdj-browsers`. Para reutilizá-lo:
+Playwright grava capturas de falha e evidências do E2E em `test-results/` (não versionado). Instale o navegador uma vez com `npx playwright install chromium`.
 
-```bash
-PLAYWRIGHT_BROWSERS_PATH=/tmp/sgdj-browsers npm run test:e2e
-```
+Em instalação comum os comandos não exigem acesso administrativo. O lockfile fixa as versões verificadas.
 
-O sandbox do agente restringe subprocessos/sockets. Build, migração e testes de navegador foram executados com permissão de execução local correspondente. Em instalação comum os comandos não exigem acesso administrativo. `.npmrc` contorna uma falha do resolvedor de peers do npm 10; o lockfile fixa as versões verificadas.
-
-Com o servidor aberto, `npm run evidencias` gera novamente as oito capturas com os registros da demonstração. Neste ambiente, use `PLAYWRIGHT_BROWSERS_PATH=/tmp/sgdj-browsers npm run evidencias`.
+Com o servidor aberto, `npm run evidencias` gera novamente as oito capturas em `docs/evidencias/` com os registros da demonstração.
 
 ## Estrutura e entrega
 

@@ -6,11 +6,12 @@
     "dev": "next dev --hostname 127.0.0.1",
     "build": "prisma generate && next build --webpack",
     "start": "next start --hostname 127.0.0.1",
-    "db:migrate": "node --env-file=.env scripts/migrate.mjs",
-    "db:seed": "node --env-file=.env --import tsx prisma/seed.ts",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
+    "db:seed": "node --env-file-if-exists=.env --import tsx prisma/seed.ts",
+    "db:reset": "node scripts/reset.mjs",
     "postinstall": "prisma generate",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "format": "prettier --write app components lib prisma/seed.ts tests *.ts *.mjs",
@@ -38,10 +39,5 @@
     "tsx": "^4.20.0",
     "typescript": "^5.9.0",
     "vitest": "4.1.12"
-  },
-  "overrides": {
-    "tinypool": "^2.2.0",
-    "deepmerge-ts": "^8.0.2",
-    "effect": "^3.22.6"
   }
 }

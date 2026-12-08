@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
-const evidence = "docs/evidencias";
+const evidence = "test-results/evidencias";
 test("Cadastro de contato e processo de compra pelos formulários", async ({
   page,
   request,
