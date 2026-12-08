@@ -137,12 +137,19 @@ test("Fluxos da Assessoria em desktop: cadastro, dossiê, resposta, fluxo e pare
     .locator("summary")
     .filter({ hasText: "Registrar etapa do fluxo jurídico" })
     .click();
-  for (const stage of [
-    "PROCURADORIA",
-    "MANIFESTACAO",
-    "REITORIA",
-    "ASSINATURA",
-  ]) {
+  const flowStages = [
+    ["PROCURADORIA", "Encaminhamento à Procuradoria"],
+    ["MANIFESTACAO", "Manifestação do Procurador"],
+    ["REITORIA", "Encaminhamento à Reitoria"],
+    ["ASSINATURA", "Situação da assinatura"],
+  ] as const;
+  const timeline = page.locator(".timeline li strong");
+  const submitStage = page.getByRole("button", {
+    name: "Registrar etapa manual",
+    exact: true,
+  });
+  for (const [index, [stage]] of flowStages.entries()) {
+    await expect(submitStage).toBeEnabled();
     await page
       .getByRole("combobox", { name: "Etapa", exact: true })
       .selectOption(stage);
@@ -154,10 +161,14 @@ test("Fluxos da Assessoria em desktop: cadastro, dossiê, resposta, fluxo e pare
       .fill("Etapa fictícia registrada manualmente pelo teste.");
     if (stage === "ASSINATURA")
       await page.getByLabel("Situação da assinatura").selectOption("ASSINADA");
-    await page.getByRole("button", { name: "Registrar etapa manual" }).click();
-    await expect(page.getByRole("status")).toContainText("Etapa registrada");
+    await submitStage.click();
+    await expect(timeline).toHaveText(
+      flowStages.slice(0, index + 1).map(([, label]) => label),
+    );
   }
-  await expect(page.locator(".timeline li")).toHaveCount(4);
+  await expect(
+    page.locator(".timeline li").last().getByText("ASSINADA", { exact: true }),
+  ).toBeVisible();
   await page.screenshot({
     path: `${evidence}/05-fluxo-juridico.png`,
     fullPage: true,
@@ -276,7 +287,7 @@ test("API: validação, integridade, indisponibilidade e recuperação visual", 
     headers: { origin: "https://exemplo-invalido.test" },
     data: { action: "demand", data: {} },
   });
-  expect(origin.status()).toBe(400);
+  expect(origin.status()).toBe(403);
   await page.route("**/api/dados", (route) =>
     route.fulfill({
       status: 500,
