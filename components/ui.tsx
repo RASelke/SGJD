@@ -117,8 +117,6 @@ export function AutoForm({
         setErrors(result.fields || {});
         return;
       }
-      notify(result.message);
-      form.reset();
       try {
         await refresh();
       } catch {
@@ -127,6 +125,8 @@ export function AutoForm({
         );
         return;
       }
+      if (action !== "edit") form.reset();
+      notify(result.message);
       onDone?.(result);
     } catch {
       setError(
@@ -325,7 +325,12 @@ export function DemandTable({
   returnTo?: string;
 }) {
   return demands.length ? (
-    <div className="table-wrap">
+    <div
+      className="table-wrap"
+      role="region"
+      aria-label="Tabela de demandas"
+      tabIndex={0}
+    >
       <table>
         <thead>
           <tr>
@@ -384,12 +389,12 @@ export function DocumentList({
   requestId,
 }: {
   demand: DemandView;
-  responseId?: number;
+  responseId?: number | null;
   requestId?: number;
 }) {
   const documents = demand.documents.filter(
     (d) =>
-      (!responseId || d.responseId === responseId) &&
+      (responseId === undefined || d.responseId === responseId) &&
       (!requestId || d.requestId === requestId),
   );
   return documents.length ? (

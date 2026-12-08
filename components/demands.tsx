@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   active,
   dateLabel,
+  deadlineAlert,
   origins,
   responseTypes,
   stages,
@@ -153,12 +154,19 @@ export function DemandsPage() {
   const status = search.get("status") || "";
   const origin = search.get("origin") || "";
   const contact = search.get("contact") || "";
+  const deadline = search.get("prazo") || "";
+  const deadlineLabel =
+    deadline === "atrasadas"
+      ? "Atrasada"
+      : deadline === "proximas"
+        ? "Próxima do vencimento"
+        : "";
   const start = search.get("start") || "";
   const end = search.get("end") || "";
   const filtered = data.demands.filter(
     (d) =>
       (!q ||
-        [d.code, d.subject, d.description]
+        [d.code, d.subject, d.description, d.processType, d.originDetails]
           .join(" ")
           .toLocaleLowerCase("pt-BR")
           .includes(q)) &&
@@ -166,6 +174,13 @@ export function DemandsPage() {
         (status === "ATIVAS" ? active(d.status) : d.status === status)) &&
       (!origin || d.origin === origin) &&
       (!contact || String(d.contactId) === contact) &&
+      (!deadlineLabel ||
+        deadlineAlert(
+          d.deadlines[0]?.dueOn,
+          active(d.status),
+          data.settings.alertDays,
+          data.settings.today,
+        ) === deadlineLabel) &&
       (!start || d.receivedOn >= start) &&
       (!end || d.receivedOn <= end),
   );
@@ -200,7 +215,7 @@ export function DemandsPage() {
             id="q"
             name="q"
             defaultValue={search.get("q") || ""}
-            placeholder="Código, assunto ou descrição"
+            placeholder="Código, assunto, descrição, tipo de processo ou detalhes da origem"
           />
         </div>
         <div className="field">
@@ -235,6 +250,18 @@ export function DemandsPage() {
                 {c.name}
               </option>
             ))}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="prazo">Prazo</label>
+          <select
+            id="prazo"
+            name="prazo"
+            defaultValue={deadlineLabel ? deadline : ""}
+          >
+            <option value="">Todos os prazos</option>
+            <option value="atrasadas">Atrasadas</option>
+            <option value="proximas">Próximas do vencimento</option>
           </select>
         </div>
         <div className="field">
@@ -904,7 +931,7 @@ export function RequestDetail({
           )
         )}
         <h2 className="section-title">Documentos da solicitação</h2>
-        <DocumentList demand={demand} requestId={r.id} />
+        <DocumentList demand={demand} requestId={r.id} responseId={null} />
         <Disclosure title="Anexar documento à solicitação">
           <UploadForm demand={demand} requestId={r.id} />
         </Disclosure>

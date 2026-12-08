@@ -62,7 +62,7 @@ export function Dashboard() {
       value: metrics.near,
       description: `Nos próximos ${data.settings.alertDays} dias`,
       icon: Clock3,
-      href: "#prazos",
+      href: "/demandas?prazo=proximas",
       color: "amber",
     },
     {
@@ -70,7 +70,7 @@ export function Dashboard() {
       value: metrics.overdue,
       description: "Precisam de atenção",
       icon: TriangleAlert,
-      href: "#prazos",
+      href: "/demandas?prazo=atrasadas",
       color: "red",
     },
     {
@@ -232,7 +232,11 @@ export function Dashboard() {
 }
 export function RequestsPage({ initialStatus }: { initialStatus: string }) {
   const { data } = useApp();
-  const [status, setStatus] = useState(initialStatus);
+  const [status, setStatus] = useState(
+    initialStatus === "PENDENTE" || initialStatus === "CONCLUIDA"
+      ? initialStatus
+      : "",
+  );
   const [demandId, setDemandId] = useState("");
   const [newDemand, setNewDemand] = useState("");
   const records = data.demands
@@ -249,6 +253,10 @@ export function RequestsPage({ initialStatus }: { initialStatus: string }) {
         title="Solicitações de informação"
         description="Acompanhe o que foi solicitado, a quem e as respostas recebidas."
       />
+      <p className="notice">
+        Registro manual de solicitações e respostas. A integração automática
+        com e-mail e SIGAA não está configurada.
+      </p>
       <div className="panel filters">
         <div className="field">
           <label htmlFor="request-status">Situação</label>
@@ -260,7 +268,6 @@ export function RequestsPage({ initialStatus }: { initialStatus: string }) {
             <option value="">Todas</option>
             <option value="PENDENTE">Pendentes</option>
             <option value="CONCLUIDA">Respondidas / concluídas</option>
-            <option value="ARQUIVADA">Arquivadas</option>
           </select>
         </div>
         <div className="field">
