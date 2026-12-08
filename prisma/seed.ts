@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { db } from "../lib/db";
-import { audit } from "../lib/services";
-import { addDays, now, today } from "../lib/domain";
+import { db, ensureDemoUser } from "../lib/db";
+import { audit, updateStatus } from "../lib/services";
+import { addDays, flowStatus, now, today, type FlowStage } from "../lib/domain";
 import { config } from "../lib/config";
 
 export async function seed() {
@@ -19,11 +19,7 @@ export async function seed() {
         await tx.event.findFirst({ where: { action: "Carga de demonstração" } })
       )
         return "Seed já aplicado. Registros existentes foram preservados.";
-      await tx.user.upsert({
-        where: { id: config.userId },
-        create: { id: config.userId, name: config.userName },
-        update: { name: config.userName },
-      });
+      const user = await ensureDemoUser(tx);
       const contact = await tx.contact.create({
         data: {
           name: "Contato de demonstração",
@@ -51,7 +47,7 @@ export async function seed() {
         ],
         [
           "Consulta administrativa de unidade acadêmica",
-          "PROCURADORIA_AGUARDANDO_RESPOSTA",
+          "ASSESSORIA",
           "SIGAA",
           "Consulta administrativa",
         ],
@@ -75,7 +71,7 @@ export async function seed() {
         ],
         [
           "Revisão documental aguardando assinatura",
-          "REITORIA_AGUARDANDO_ASSINATURA",
+          "ASSESSORIA",
           "CORREIO",
           "Cooperação institucional",
         ],
@@ -272,14 +268,17 @@ export async function seed() {
         );
       }
       for (const index of [1, 5]) {
-        const steps =
+        const d = demands[index];
+        let status = d.status;
+        const steps: FlowStage[] =
           index === 1
             ? ["PROCURADORIA"]
             : ["PROCURADORIA", "MANIFESTACAO", "REITORIA", "ASSINATURA"];
         for (const [step, stage] of steps.entries()) {
+          const signature = stage === "ASSINATURA" ? "AGUARDANDO" : null;
           const f = await tx.flow.create({
             data: {
-              demandId: demands[index].id,
+              demandId: d.id,
               stage,
               occurredOn: addDays(base, -10 + step),
               destination:
@@ -288,13 +287,13 @@ export async function seed() {
                   : "Reitoria de demonstração",
               notes:
                 "Registro manual fictício para demonstrar a etapa. Nenhum envio externo foi realizado.",
-              signature: stage === "ASSINATURA" ? "ASSINADA" : null,
+              signature,
             },
           });
           if (stage === "MANIFESTACAO")
             await tx.response.create({
               data: {
-                demandId: demands[index].id,
+                demandId: d.id,
                 type: "MANIFESTACAO",
                 subject: "Manifestação do Procurador — exemplo",
                 content:
@@ -305,12 +304,15 @@ export async function seed() {
             });
           await audit(
             tx,
-            demands[index].id,
+            d.id,
             "Fluxo jurídico registrado",
             "Etapa",
             f.id,
             `${stage}; registro manual de demonstração.`,
           );
+          const nextStatus = flowStatus(stage, signature);
+          await updateStatus(tx, d.id, status, nextStatus, f.notes);
+          status = nextStatus;
         }
       }
       for (let i = 0; i < demands.length; i++) {
@@ -325,7 +327,7 @@ export async function seed() {
             size: content.length,
             type: opinion ? "Parecer fictício" : "Documento de demonstração",
             createdAt: now(),
-            userId: config.userId,
+            userId: user.id,
             responseId: opinion?.id || (i === 4 ? response.id : null),
             requestId: i === 4 ? answered.id : null,
           },

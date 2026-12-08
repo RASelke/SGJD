@@ -1,10 +1,10 @@
 import path from "node:path";
 import { mkdir, readFile, writeFile, unlink } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
-import { db } from "./db";
+import { db, ensureDemoUser } from "./db";
 import { config } from "./config";
 import { schemas } from "./validation";
-import { audit, DomainError } from "./services";
+import { audit, demandForComplement, DomainError } from "./services";
 import { now } from "./domain";
 const root = path.resolve(config.uploadDir);
 const mimes: Record<string, string> = {
@@ -53,8 +53,7 @@ export async function saveDocument(form: FormData) {
   await writeFile(path.join(root, storedName), bytes, { flag: "wx" });
   try {
     return await db.$transaction(async (tx) => {
-      const d = await tx.demand.findUnique({ where: { id: data.demandId } });
-      if (!d) throw new DomainError("Demanda não encontrada.");
+      const d = await demandForComplement(tx, data.demandId);
       const requestId = data.requestId || null;
       const responseId = data.responseId || null;
       if (requestId) {
@@ -71,6 +70,7 @@ export async function saveDocument(form: FormData) {
             "Resposta incompatível com a demanda ou solicitação.",
           );
       }
+      const user = await ensureDemoUser(tx);
       const record = await tx.document.create({
         data: {
           demandId: d.id,
@@ -82,7 +82,7 @@ export async function saveDocument(form: FormData) {
           mime: mimes[ext],
           size: bytes.length,
           createdAt: now(),
-          userId: config.userId,
+          userId: user.id,
         },
       });
       await audit(

@@ -27,6 +27,28 @@ export const stages = {
   REITORIA: "Encaminhamento à Reitoria",
   ASSINATURA: "Situação da assinatura",
 } as const;
+export type FlowStage = keyof typeof stages;
+export function flowStatus(
+  stage: FlowStage,
+  signature: string | null,
+): keyof typeof statuses {
+  switch (stage) {
+    case "PROCURADORIA":
+      return "PROCURADORIA_AGUARDANDO_RESPOSTA";
+    case "REITORIA":
+      return "REITORIA_AGUARDANDO_ASSINATURA";
+    case "MANIFESTACAO":
+      return "ASSESSORIA";
+    case "ASSINATURA":
+      return signature === "AGUARDANDO"
+        ? "REITORIA_AGUARDANDO_ASSINATURA"
+        : "ASSESSORIA";
+  }
+}
+
+export const mayComplementDemand = (status: string) =>
+  status !== "CANCELADA" && status !== "ARQUIVADA";
+
 export const active = (status: string) =>
   [
     "ASSESSORIA",
@@ -86,6 +108,7 @@ export function deadlineAlert(
 ): string {
   if (!due || !isActive) return "";
   if (due < base) return "Atrasada";
-  if (due <= addDays(base, threshold)) return "Próxima do vencimento";
+  const daysUntilDue = (Date.parse(due) - Date.parse(base)) / 86_400_000;
+  if (daysUntilDue <= threshold) return "Próxima do vencimento";
   return "No prazo";
 }

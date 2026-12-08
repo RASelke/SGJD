@@ -1,5 +1,10 @@
-import { describe, expect, it } from "vitest";
-import { active, calculateDeadline, deadlineAlert } from "../lib/domain";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  active,
+  calculateDeadline,
+  deadlineAlert,
+  flowStatus,
+} from "../lib/domain";
 import { schemas } from "../lib/validation";
 describe("Prazos — RD01/RD02 e alertas RS16/RS26", () => {
   it("conta dias corridos excluindo o dia inicial", () =>
@@ -20,6 +25,9 @@ describe("Prazos — RD01/RD02 e alertas RS16/RS26", () => {
       "Próxima do vencimento",
     );
     expect(deadlineAlert("2026-12-11", true, 3, "2026-12-07")).toBe("No prazo");
+    expect(
+      deadlineAlert("2026-12-11", true, Number.MAX_SAFE_INTEGER, "2026-12-07"),
+    ).toBe("Próxima do vencimento");
     expect(deadlineAlert("2026-12-01", false, 3, "2026-12-07")).toBe("");
     expect(active("PROCURADORIA_AGUARDANDO_RESPOSTA")).toBe(true);
   });
@@ -55,5 +63,52 @@ describe("Validação de entrada", () => {
         reason: "Exemplo",
       }).success,
     ).toBe(false);
+  });
+  it("exige uma situação válida somente na etapa de assinatura", () => {
+    const flow = {
+      demandId: 1,
+      occurredOn: "2026-12-07",
+      destination: "Participante fictício",
+      notes: "Demonstração",
+    };
+    expect(
+      schemas.flow.parse({ ...flow, stage: "REITORIA" }).signature,
+    ).toBeNull();
+    expect(
+      schemas.flow.safeParse({ ...flow, stage: "ASSINATURA" }).success,
+    ).toBe(false);
+    expect(
+      schemas.flow.safeParse({
+        ...flow,
+        stage: "ASSINATURA",
+        signature: "INVALIDA",
+      }).success,
+    ).toBe(false);
+    expect(flowStatus("ASSINATURA", "CANCELADA")).toBe("ASSESSORIA");
+  });
+});
+
+describe("Configuração local", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each(["inválido", "Infinity", "-1", ""])(
+    "usa valores padrão para configuração inválida (%s)",
+    async (value) => {
+      vi.resetModules();
+      vi.stubEnv("ALERT_DAYS", value);
+      vi.stubEnv("MAX_UPLOAD_MB", value);
+      const { config } = await import("../lib/config");
+      expect(config.alertDays).toBe(3);
+      expect(config.maxUploadBytes).toBe(10 * 1024 * 1024);
+    },
+  );
+
+  it("preserva janela de zero dias e tamanho fracionário positivo", async () => {
+    vi.resetModules();
+    vi.stubEnv("ALERT_DAYS", "0");
+    vi.stubEnv("MAX_UPLOAD_MB", "0.5");
+    const { config } = await import("../lib/config");
+    expect(config.alertDays).toBe(0);
+    expect(config.maxUploadBytes).toBe(512 * 1024);
   });
 });

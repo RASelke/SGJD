@@ -1,7 +1,16 @@
 import { Prisma } from "@prisma/client";
-import { db } from "./db";
+import { db, ensureDemoUser } from "./db";
 import { config } from "./config";
-import { active, calculateDeadline, deadlineAlert, now, today } from "./domain";
+import {
+  active,
+  calculateDeadline,
+  deadlineAlert,
+  flowStatus,
+  mayComplementDemand,
+  now,
+  today,
+  type FlowStage,
+} from "./domain";
 import { schemas, type ActionName } from "./validation";
 
 export class DomainError extends Error {}
@@ -14,6 +23,7 @@ export async function audit(
   entityId: number | string,
   details: string,
 ) {
+  const user = await ensureDemoUser(tx);
   await tx.demand.update({
     where: { id: demandId },
     data: { updatedAt: now() },
@@ -26,7 +36,7 @@ export async function audit(
       entityId: String(entityId),
       details,
       createdAt: now(),
-      userId: config.userId,
+      userId: user.id,
     },
   });
 }
@@ -39,6 +49,67 @@ async function demand(tx: Tx, id: number, mustBeActive = false) {
     );
   return record;
 }
+export async function demandForComplement(tx: Tx, id: number) {
+  const record = await demand(tx, id);
+  if (!mayComplementDemand(record.status))
+    throw new DomainError(
+      "Demandas canceladas ou arquivadas permitem apenas consulta.",
+    );
+  return record;
+}
+
+export async function updateStatus(
+  tx: Tx,
+  demandId: number,
+  before: string,
+  status: string,
+  reason: string,
+) {
+  if (before === status) return;
+  await tx.demand.update({ where: { id: demandId }, data: { status } });
+  await audit(
+    tx,
+    demandId,
+    "Status alterado",
+    "Demanda",
+    demandId,
+    JSON.stringify({ anterior: before, novo: status, motivo: reason }),
+  );
+}
+
+function allowsFlow(
+  stage: FlowStage,
+  status: string,
+  last: { stage: string; signature: string | null } | null,
+) {
+  switch (stage) {
+    case "PROCURADORIA":
+      return status === "ASSESSORIA";
+    case "MANIFESTACAO":
+      return (
+        status === "PROCURADORIA_AGUARDANDO_RESPOSTA" &&
+        last?.stage === "PROCURADORIA"
+      );
+    case "REITORIA":
+      // As situações anteriores também permitem continuar dossiês registrados na versão inicial.
+      return (
+        (last?.stage === "MANIFESTACAO" &&
+          ["ASSESSORIA", "PROCURADORIA_AGUARDANDO_RESPOSTA"].includes(
+            status,
+          )) ||
+        (last?.stage === "ASSINATURA" &&
+          last.signature === "DEVOLVIDA" &&
+          ["ASSESSORIA", "REITORIA_AGUARDANDO_ASSINATURA"].includes(status))
+      );
+    case "ASSINATURA":
+      return (
+        status === "REITORIA_AGUARDANDO_ASSINATURA" &&
+        (last?.stage === "REITORIA" ||
+          (last?.stage === "ASSINATURA" && last.signature === "AGUARDANDO"))
+      );
+  }
+}
+
 async function addDeadline(
   tx: Tx,
   demandId: number,
@@ -177,21 +248,12 @@ export async function execute(action: ActionName, raw: unknown) {
             throw new DomainError(
               "Demandas encerradas podem apenas ser arquivadas.",
             );
-          await tx.demand.update({
-            where: { id: data.demandId },
-            data: { status: data.status },
-          });
-          await audit(
+          await updateStatus(
             tx,
             data.demandId,
-            "Status alterado",
-            "Demanda",
-            data.demandId,
-            JSON.stringify({
-              anterior: before.status,
-              novo: data.status,
-              motivo: data.reason,
-            }),
+            before.status,
+            data.status,
+            data.reason,
           );
           return {
             message: "Situação alterada; o dossiê permanece disponível.",
@@ -283,7 +345,7 @@ export async function execute(action: ActionName, raw: unknown) {
         }
         case "opinion": {
           const data = schemas.opinion.parse(raw);
-          await demand(tx, data.demandId);
+          await demandForComplement(tx, data.demandId);
           const record = await tx.response.create({
             data: { ...data, type: "PARECER" },
           });
@@ -303,41 +365,19 @@ export async function execute(action: ActionName, raw: unknown) {
         case "flow": {
           const data = schemas.flow.parse(raw);
           const current = await demand(tx, data.demandId, true);
-          const previous = await tx.flow.findMany({
+          const last = await tx.flow.findFirst({
             where: { demandId: data.demandId },
-            orderBy: { id: "asc" },
+            orderBy: { id: "desc" },
           });
-          const last = previous.at(-1);
           if (data.occurredOn < (last?.occurredOn || current.receivedOn))
             throw new DomainError(
               "A data da etapa não pode anteceder a etapa anterior ou o recebimento.",
             );
-          const allowed =
-            data.stage === "PROCURADORIA"
-              ? current.status === "ASSESSORIA"
-              : data.stage === "MANIFESTACAO"
-                ? current.status === "PROCURADORIA_AGUARDANDO_RESPOSTA" &&
-                  last?.stage === "PROCURADORIA"
-                : data.stage === "REITORIA"
-                  ? current.status === "PROCURADORIA_AGUARDANDO_RESPOSTA" &&
-                    last?.stage === "MANIFESTACAO"
-                  : current.status === "REITORIA_AGUARDANDO_ASSINATURA" &&
-                    ["REITORIA", "ASSINATURA"].includes(last?.stage || "");
-          if (!allowed)
+          if (!allowsFlow(data.stage, current.status, last))
             throw new DomainError(
               "Etapa fora de sequência. Registre Procuradoria, manifestação, Reitoria e assinatura nesta ordem.",
             );
           const record = await tx.flow.create({ data });
-          if (data.stage === "PROCURADORIA" || data.stage === "REITORIA") {
-            const status =
-              data.stage === "PROCURADORIA"
-                ? "PROCURADORIA_AGUARDANDO_RESPOSTA"
-                : "REITORIA_AGUARDANDO_ASSINATURA";
-            await tx.demand.update({
-              where: { id: data.demandId },
-              data: { status },
-            });
-          }
           if (data.stage === "MANIFESTACAO")
             await tx.response.create({
               data: {
@@ -356,6 +396,13 @@ export async function execute(action: ActionName, raw: unknown) {
             "Etapa",
             record.id,
             JSON.stringify({ ...data, statusAnterior: current.status }),
+          );
+          await updateStatus(
+            tx,
+            data.demandId,
+            current.status,
+            flowStatus(data.stage, data.signature),
+            data.notes,
           );
           return { message: "Etapa registrada manualmente no fluxo jurídico." };
         }
@@ -399,7 +446,12 @@ export async function getData() {
         ) === label,
     ).length;
   return {
-    demands,
+    demands: demands.map((demand) => ({
+      ...demand,
+      flows: demand.flows.map((flow) =>
+        flow.stage === "ASSINATURA" ? flow : { ...flow, signature: null },
+      ),
+    })),
     contacts,
     events,
     metrics: {

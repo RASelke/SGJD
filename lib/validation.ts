@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { origins, responseTypes, stages, statuses } from "./domain";
+import { origins, responseTypes, statuses } from "./domain";
 const text = z
   .string()
   .trim()
@@ -20,6 +20,12 @@ const deadlineFields = {
   unit: z.enum(["CORRIDOS", "UTEIS"]),
   baseOn: date,
   reason: text,
+};
+const flowFields = {
+  demandId: id,
+  occurredOn: date,
+  destination: text,
+  notes: text,
 };
 export const demandSchema = z
   .object({
@@ -111,21 +117,22 @@ export const schemas = {
     keywords: text,
     processType: text,
   }),
-  flow: z.object({
-    demandId: id,
-    stage: z.enum(
-      Object.keys(stages) as [
-        keyof typeof stages,
-        ...Array<keyof typeof stages>,
-      ],
-    ),
-    occurredOn: date,
-    destination: text,
-    notes: text,
-    signature: z
-      .enum(["AGUARDANDO", "ASSINADA", "DEVOLVIDA", "CANCELADA"])
-      .default("AGUARDANDO"),
-  }),
+  flow: z
+    .discriminatedUnion("stage", [
+      z.object({
+        ...flowFields,
+        stage: z.enum(["PROCURADORIA", "MANIFESTACAO", "REITORIA"]),
+      }),
+      z.object({
+        ...flowFields,
+        stage: z.literal("ASSINATURA"),
+        signature: z.enum(["AGUARDANDO", "ASSINADA", "DEVOLVIDA", "CANCELADA"]),
+      }),
+    ])
+    .transform((data) => ({
+      ...data,
+      signature: data.stage === "ASSINATURA" ? data.signature : null,
+    })),
   document: z.object({
     demandId: id,
     requestId: z.union([id, z.literal("")]).optional(),
