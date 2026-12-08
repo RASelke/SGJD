@@ -6,6 +6,7 @@ import {
   active,
   dateLabel,
   deadlineAlert,
+  mayComplementDemand,
   statuses,
   origins,
 } from "@/lib/domain";
@@ -34,16 +35,14 @@ export type Field = {
     | "date"
     | "number"
     | "select"
-    | "checkbox"
     | "file"
     | "email";
   required?: boolean;
   options?: Option[];
-  value?: string | number | boolean | null;
+  value?: string | number | null;
   hint?: string;
   min?: string | number;
   max?: number;
-  step?: string;
   full?: boolean;
 };
 export function AutoForm({
@@ -119,8 +118,6 @@ export function AutoForm({
         setErrors(result.fields || {});
         return;
       }
-      notify(result.message);
-      form.reset();
       try {
         await refresh();
       } catch {
@@ -129,6 +126,8 @@ export function AutoForm({
         );
         return;
       }
+      if (action !== "edit") form.reset();
+      notify(result.message);
       onDone?.(result);
     } catch {
       setError(
@@ -156,7 +155,7 @@ export function AutoForm({
         };
         return (
           <div
-            className={`field ${field.full || field.type === "textarea" ? "full" : ""} ${field.type === "checkbox" ? "check-field" : ""}`}
+            className={`field ${field.full || field.type === "textarea" ? "full" : ""}`}
             key={field.name}
           >
             <label htmlFor={id}>
@@ -179,12 +178,6 @@ export function AutoForm({
                 maxLength={10000}
                 defaultValue={String(field.value ?? "")}
               />
-            ) : field.type === "checkbox" ? (
-              <input
-                {...common}
-                type="checkbox"
-                defaultChecked={!!field.value}
-              />
             ) : field.type === "file" ? (
               <input
                 {...common}
@@ -198,7 +191,6 @@ export function AutoForm({
                 defaultValue={String(field.value ?? "")}
                 min={field.min}
                 max={field.max}
-                step={field.step}
                 maxLength={
                   field.type === "text" || !field.type ? 10000 : undefined
                 }
@@ -334,7 +326,12 @@ export function DemandTable({
   returnTo?: string;
 }) {
   return demands.length ? (
-    <div className="table-wrap">
+    <div
+      className="table-wrap"
+      role="region"
+      aria-label="Tabela de demandas"
+      tabIndex={0}
+    >
       <table>
         <thead>
           <tr>
@@ -393,12 +390,12 @@ export function DocumentList({
   requestId,
 }: {
   demand: DemandView;
-  responseId?: number;
+  responseId?: number | null;
   requestId?: number;
 }) {
   const documents = demand.documents.filter(
     (d) =>
-      (!responseId || d.responseId === responseId) &&
+      (responseId === undefined || d.responseId === responseId) &&
       (!requestId || d.requestId === requestId),
   );
   return documents.length ? (
@@ -442,6 +439,14 @@ export function UploadForm({
   requestId?: number;
 }) {
   const { data } = useApp();
+  if (!mayComplementDemand(demand.status)) {
+    return (
+      <p className="notice">
+        O envio de anexos fica indisponível em demandas canceladas ou arquivadas.
+        Os documentos existentes continuam disponíveis para consulta.
+      </p>
+    );
+  }
   return (
     <AutoForm
       action="document"

@@ -105,45 +105,9 @@ Este documento orienta a implementação dos fluxos principais. Os identificador
 - **A2 — Resposta sem solicitação de origem:** não permitir registrar como resposta dessa solicitação; permitir apenas outro tipo de manifestação ligada diretamente à demanda quando cabível.
 - **A3 — Dados inválidos:** apresentar validação e manter o formulário preenchido.
 
-## UC03 — Analisar propostas de compras/licitações
+## UC03 — Fora do protótipo
 
-**Ator:** Usuário da Assessoria Jurídica.  
-**Requisitos principais:** RS37, RS38, RS39; regras RD08 e RD09.  
-**Objetivo:** verificar o atendimento aos requisitos obrigatórios do edital e ordenar por preço apenas as propostas elegíveis.
-
-### Pré-condições
-
-- Existe uma demanda de compras/licitações com um ProcessoCompra associado.
-- Há requisitos obrigatórios definidos para o processo.
-- Há propostas cadastradas ou o usuário pode cadastrá-las.
-
-### Fluxo principal
-
-1. O usuário abre o módulo Compras/Licitações e seleciona um processo.
-2. O sistema apresenta itens, requisitos obrigatórios e propostas já cadastradas.
-3. O usuário cadastra propostas e informa fornecedor, valor e demais dados disponíveis.
-4. Para cada proposta, o usuário avalia cada requisito obrigatório como atendido ou não atendido, registrando observação quando necessário.
-5. O sistema calcula a elegibilidade: todos os requisitos obrigatórios precisam estar atendidos.
-6. O sistema separa propostas elegíveis das não elegíveis.
-7. O sistema ordena as propostas elegíveis por preço crescente.
-8. Se o processo estiver configurado para destaque das três menores, o sistema destaca até três propostas elegíveis de menor valor.
-9. O sistema apresenta a classificação e a situação de cada critério.
-
-### Fluxos alternativos
-
-- **A1 — Processo sem requisitos obrigatórios:** o sistema informa que a análise de elegibilidade depende de cadastrar os critérios antes de classificar.
-- **A2 — Processo sem propostas:** exibir estado vazio e orientar o cadastro; não gerar classificação fictícia.
-- **A3 — Nenhuma proposta elegível:** informar que nenhuma proposta atende a todos os requisitos; não ordenar as não elegíveis como se estivessem aptas.
-- **A4 — Destaque das três menores não aplicável:** apresentar apenas a ordenação completa das elegíveis.
-- **A5 — Preço ausente ou inválido:** impedir a ordenação da proposta até que o valor seja corrigido.
-
-### Pós-condições
-
-- As avaliações estão persistidas.
-- A elegibilidade está calculada a partir dos requisitos obrigatórios.
-- A lista de elegíveis está ordenada por preço.
-- Quando configurado, até três propostas elegíveis de menor valor estão destacadas.
-- O histórico registra cadastro/alteração de proposta e avaliação.
+O caso de uso acadêmico de compras e licitações permanece na documentação de referência.
 
 ## Fluxos complementares necessários
 

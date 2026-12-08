@@ -1,6 +1,7 @@
-import { saveDocument } from "@/lib/files";
-import { config } from "@/lib/config";
-import { failure, verifyOrigin } from "@/lib/http";
+import { saveDocument } from "../../../lib/files";
+import { config } from "../../../lib/config";
+import { failure, verifyOrigin } from "../../../lib/http";
+import { DomainError } from "../../../lib/services";
 export async function POST(request: Request) {
   try {
     verifyOrigin(request);
@@ -12,7 +13,12 @@ export async function POST(request: Request) {
         { error: "Arquivo acima do limite configurado." },
         { status: 413 },
       );
-    return Response.json(await saveDocument(await request.formData()));
+    const form = await request.formData().catch(() => {
+      throw new DomainError(
+        "Envie os dados do documento em um formulário válido.",
+      );
+    });
+    return Response.json(await saveDocument(form));
   } catch (error) {
     return failure(error);
   }

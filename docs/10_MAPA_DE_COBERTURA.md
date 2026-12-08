@@ -11,8 +11,16 @@ Este mapa ajuda a IA a evitar implementar apenas a tela inicial. Deve ser atuali
 | Solicitações | RS22–RS26 | Cadastro, destinatário, resposta vinculada, pendências e alertas |
 | Pareceres | RS27–RS30 | Cadastro, vínculo com demanda/documentos, busca e consulta |
 | Similaridade de pareceres | RS31 | Fora do protótipo; apresentar como evolução futura, sem simular busca |
+<<<<<<< Updated upstream
 | Fluxo institucional | RS32–RS36 | Encaminhamentos, manifestações, assinatura e histórico |
+<<<<<<< Updated upstream
+| Compras e licitações | RS37–RS39 | Fora do protótipo |
+=======
 | Compras/licitações | RS37–RS39 | Processo, itens, requisitos, propostas, elegibilidade e ordenação |
+=======
+| Fluxo institucional | RS32–RS36 | Encaminhamentos, manifestações, registro manual da assinatura e histórico. Vínculo do arquivo assinado com a etapa pendente (RS35) |
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
 | Histórico/auditoria | RS40 | Registro automático das ações relevantes |
 | Dashboard | RS41 | Contadores e distribuição calculados a partir dos dados persistidos |
 
@@ -28,7 +36,14 @@ Este mapa ajuda a IA a evitar implementar apenas a tela inicial. Deve ser atuali
 - `RD04–RD05`: vínculos entre demanda, documentos, solicitações e respostas.
 - `RD06`: sequência institucional registrada manualmente.
 - `RD07`: demandas concluídas disponíveis para histórico.
+<<<<<<< Updated upstream
+- `RD08–RD09`: fora do protótipo junto com o módulo de compras e licitações.
+=======
+<<<<<<< Updated upstream
 - `RD08–RD09`: somente propostas elegíveis ordenadas por preço; destacar três menores quando aplicável.
+=======
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
 
 ## Interfaces externas
 

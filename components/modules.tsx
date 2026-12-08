@@ -2,10 +2,15 @@
 import { useState } from "react";
 import { historyDetails } from "@/lib/history";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { active, dateLabel, stages, statuses, timeLabel } from "@/lib/domain";
 import {
-  AutoForm,
+  active,
+  dateLabel,
+  mayComplementDemand,
+  stages,
+  statuses,
+  timeLabel,
+} from "@/lib/domain";
+import {
   Badge,
   DeadlineBadge,
   DemandTable,
@@ -64,7 +69,7 @@ export function Dashboard() {
       value: metrics.near,
       description: `Nos próximos ${data.settings.alertDays} dias`,
       icon: Clock3,
-      href: "#prazos",
+      href: "/demandas?prazo=proximas",
       color: "amber",
     },
     {
@@ -72,7 +77,7 @@ export function Dashboard() {
       value: metrics.overdue,
       description: "Precisam de atenção",
       icon: TriangleAlert,
-      href: "#prazos",
+      href: "/demandas?prazo=atrasadas",
       color: "red",
     },
     {
@@ -234,7 +239,11 @@ export function Dashboard() {
 }
 export function RequestsPage({ initialStatus }: { initialStatus: string }) {
   const { data } = useApp();
-  const [status, setStatus] = useState(initialStatus);
+  const [status, setStatus] = useState(
+    initialStatus === "PENDENTE" || initialStatus === "CONCLUIDA"
+      ? initialStatus
+      : "",
+  );
   const [demandId, setDemandId] = useState("");
   const [newDemand, setNewDemand] = useState("");
   const records = data.demands
@@ -251,6 +260,10 @@ export function RequestsPage({ initialStatus }: { initialStatus: string }) {
         title="Solicitações de informação"
         description="Acompanhe o que foi solicitado, a quem e as respostas recebidas."
       />
+      <p className="notice">
+        Registro manual de solicitações e respostas. A integração automática
+        com e-mail e SIGAA não está configurada.
+      </p>
       <div className="panel filters">
         <div className="field">
           <label htmlFor="request-status">Situação</label>
@@ -262,7 +275,6 @@ export function RequestsPage({ initialStatus }: { initialStatus: string }) {
             <option value="">Todas</option>
             <option value="PENDENTE">Pendentes</option>
             <option value="CONCLUIDA">Respondidas / concluídas</option>
-            <option value="ARQUIVADA">Arquivadas</option>
           </select>
         </div>
         <div className="field">
@@ -518,6 +530,10 @@ export function OpinionsPage({ responseId }: { responseId?: number }) {
           .includes(q.toLocaleLowerCase("pt-BR"))) &&
       (!type || r.processType === type),
   );
+  const eligibleDemands = data.demands.filter((d) =>
+    mayComplementDemand(d.status),
+  );
+  const selectedDemand = eligibleDemands.find((d) => d.id === Number(demandId));
   return (
     <>
       <PageHeading
@@ -594,22 +610,24 @@ export function OpinionsPage({ responseId }: { responseId?: number }) {
           <label htmlFor="opinion-demand">Demanda de origem</label>
           <select
             id="opinion-demand"
-            value={demandId}
+            value={selectedDemand ? demandId : ""}
             onChange={(e) => setDemandId(e.target.value)}
+            disabled={!eligibleDemands.length}
           >
-            <option value="">Selecione…</option>
-            {data.demands.map((d) => (
+            <option value="">
+              {eligibleDemands.length
+                ? "Selecione…"
+                : "Nenhuma demanda disponível para cadastro"}
+            </option>
+            {eligibleDemands.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.code} · {d.subject}
               </option>
             ))}
           </select>
         </div>
-        {demandId && (
-          <OpinionForm
-            key={demandId}
-            demand={data.demands.find((d) => d.id === Number(demandId))!}
-          />
+        {selectedDemand && (
+          <OpinionForm key={selectedDemand.id} demand={selectedDemand} />
         )}
       </Disclosure>
       <p className="footnote">
@@ -732,46 +750,5 @@ export function HistoryPage() {
         <HistoryList action={action} date={date} author={author} />
       </section>
     </>
-  );
-}
-export function PurchaseCreate() {
-  const { data } = useApp();
-  const router = useRouter();
-  return (
-    <Disclosure title="Cadastrar processo de compra / licitação">
-      <AutoForm
-        action="purchase"
-        submit="Criar processo"
-        onDone={(result) => router.push(`/compras/${result.purchaseId}`)}
-        fields={[
-          {
-            name: "demandId",
-            label: "Demanda de origem",
-            type: "select",
-            required: true,
-            options: data.demands
-              .filter((d) => active(d.status) && !d.purchase)
-              .map((d) => ({ value: d.id, label: `${d.code} · ${d.subject}` })),
-            hint: "Crie uma demanda antes de registrar o processo.",
-          },
-          {
-            name: "reference",
-            label: "Referência fictícia do processo",
-            required: true,
-          },
-          {
-            name: "description",
-            label: "Descrição do processo",
-            type: "textarea",
-            required: true,
-          },
-          {
-            name: "highlightThree",
-            label: "Destacar as três menores propostas elegíveis",
-            type: "checkbox",
-          },
-        ]}
-      />
-    </Disclosure>
   );
 }

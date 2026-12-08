@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
@@ -8,7 +8,6 @@ import {
   MessageSquareText,
   GitBranch,
   BookOpen,
-  ShoppingBag,
   History,
   Scale,
   Menu,
@@ -32,7 +31,6 @@ import {
   NewDemandPage,
   RequestDetail,
 } from "./demands";
-import { PurchasesPage } from "./purchases";
 const navigation = [
   { href: "/", label: "Painel", icon: LayoutDashboard },
   { href: "/demandas", label: "Demandas", icon: FolderClosed },
@@ -43,7 +41,6 @@ const navigation = [
   },
   { href: "/fluxo", label: "Fluxo jurídico", icon: GitBranch },
   { href: "/pareceres", label: "Banco de pareceres", icon: BookOpen },
-  { href: "/compras", label: "Compras e licitações", icon: ShoppingBag },
   { href: "/historico", label: "Histórico", icon: History },
 ];
 export function Application() {
@@ -51,6 +48,7 @@ export function Application() {
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
   const [menu, setMenu] = useState(false);
+  const menuToggle = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const search = useSearchParams();
   const refresh = useCallback(async () => {
@@ -84,6 +82,16 @@ export function Application() {
     const timer = setTimeout(() => setToast(""), 6500);
     return () => clearTimeout(timer);
   }, [toast]);
+  useEffect(() => {
+    if (!menu) return;
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setMenu(false);
+      menuToggle.current?.focus();
+    }
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [menu]);
   const parts = pathname.split("/").filter(Boolean);
   const moduleName = parts[0] || "";
   const id = parts[1] && /^\d+$/.test(parts[1]) ? Number(parts[1]) : undefined;
@@ -125,8 +133,6 @@ export function Application() {
     }
     if (moduleName === "pareceres" && (!parts[1] || id))
       return <OpinionsPage responseId={id} />;
-    if (moduleName === "compras" && (!parts[1] || id))
-      return <PurchasesPage purchaseId={id} />;
     if (moduleName === "fluxo" && !parts[1]) return <FlowPage />;
     if (moduleName === "historico" && !parts[1]) return <HistoryPage />;
     return (
@@ -206,7 +212,8 @@ export function Application() {
           <div className="topbar-left">
             <button
               className="icon-button mobile-toggle"
-              aria-label="Abrir navegação"
+              ref={menuToggle}
+              aria-label={menu ? "Fechar navegação" : "Abrir navegação"}
               aria-expanded={menu}
               onClick={() => setMenu(!menu)}
             >

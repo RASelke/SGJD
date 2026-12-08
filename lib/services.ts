@@ -1,7 +1,16 @@
 import { Prisma } from "@prisma/client";
-import { db } from "./db";
+import { db, ensureDemoUser } from "./db";
 import { config } from "./config";
-import { active, calculateDeadline, deadlineAlert, now, today } from "./domain";
+import {
+  active,
+  calculateDeadline,
+  deadlineAlert,
+  flowStatus,
+  mayComplementDemand,
+  now,
+  today,
+  type FlowStage,
+} from "./domain";
 import { schemas, type ActionName } from "./validation";
 
 export class DomainError extends Error {}
@@ -14,6 +23,7 @@ export async function audit(
   entityId: number | string,
   details: string,
 ) {
+  const user = await ensureDemoUser(tx);
   await tx.demand.update({
     where: { id: demandId },
     data: { updatedAt: now() },
@@ -26,7 +36,7 @@ export async function audit(
       entityId: String(entityId),
       details,
       createdAt: now(),
-      userId: config.userId,
+      userId: user.id,
     },
   });
 }
@@ -39,12 +49,67 @@ async function demand(tx: Tx, id: number, mustBeActive = false) {
     );
   return record;
 }
-async function purchase(tx: Tx, id: number) {
-  const record = await tx.purchase.findUnique({ where: { id } });
-  if (!record) throw new DomainError("Processo não encontrado.");
-  await demand(tx, record.demandId, true);
+export async function demandForComplement(tx: Tx, id: number) {
+  const record = await demand(tx, id);
+  if (!mayComplementDemand(record.status))
+    throw new DomainError(
+      "Demandas canceladas ou arquivadas permitem apenas consulta.",
+    );
   return record;
 }
+
+export async function updateStatus(
+  tx: Tx,
+  demandId: number,
+  before: string,
+  status: string,
+  reason: string,
+) {
+  if (before === status) return;
+  await tx.demand.update({ where: { id: demandId }, data: { status } });
+  await audit(
+    tx,
+    demandId,
+    "Status alterado",
+    "Demanda",
+    demandId,
+    JSON.stringify({ anterior: before, novo: status, motivo: reason }),
+  );
+}
+
+function allowsFlow(
+  stage: FlowStage,
+  status: string,
+  last: { stage: string; signature: string | null } | null,
+) {
+  switch (stage) {
+    case "PROCURADORIA":
+      return status === "ASSESSORIA";
+    case "MANIFESTACAO":
+      return (
+        status === "PROCURADORIA_AGUARDANDO_RESPOSTA" &&
+        last?.stage === "PROCURADORIA"
+      );
+    case "REITORIA":
+      // As situações anteriores também permitem continuar dossiês registrados na versão inicial.
+      return (
+        (last?.stage === "MANIFESTACAO" &&
+          ["ASSESSORIA", "PROCURADORIA_AGUARDANDO_RESPOSTA"].includes(
+            status,
+          )) ||
+        (last?.stage === "ASSINATURA" &&
+          last.signature === "DEVOLVIDA" &&
+          ["ASSESSORIA", "REITORIA_AGUARDANDO_ASSINATURA"].includes(status))
+      );
+    case "ASSINATURA":
+      return (
+        status === "REITORIA_AGUARDANDO_ASSINATURA" &&
+        (last?.stage === "REITORIA" ||
+          (last?.stage === "ASSINATURA" && last.signature === "AGUARDANDO"))
+      );
+  }
+}
+
 async function addDeadline(
   tx: Tx,
   demandId: number,
@@ -183,21 +248,12 @@ export async function execute(action: ActionName, raw: unknown) {
             throw new DomainError(
               "Demandas encerradas podem apenas ser arquivadas.",
             );
-          await tx.demand.update({
-            where: { id: data.demandId },
-            data: { status: data.status },
-          });
-          await audit(
+          await updateStatus(
             tx,
             data.demandId,
-            "Status alterado",
-            "Demanda",
-            data.demandId,
-            JSON.stringify({
-              anterior: before.status,
-              novo: data.status,
-              motivo: data.reason,
-            }),
+            before.status,
+            data.status,
+            data.reason,
           );
           return {
             message: "Situação alterada; o dossiê permanece disponível.",
@@ -289,7 +345,7 @@ export async function execute(action: ActionName, raw: unknown) {
         }
         case "opinion": {
           const data = schemas.opinion.parse(raw);
-          await demand(tx, data.demandId);
+          await demandForComplement(tx, data.demandId);
           const record = await tx.response.create({
             data: { ...data, type: "PARECER" },
           });
@@ -309,41 +365,19 @@ export async function execute(action: ActionName, raw: unknown) {
         case "flow": {
           const data = schemas.flow.parse(raw);
           const current = await demand(tx, data.demandId, true);
-          const previous = await tx.flow.findMany({
+          const last = await tx.flow.findFirst({
             where: { demandId: data.demandId },
-            orderBy: { id: "asc" },
+            orderBy: { id: "desc" },
           });
-          const last = previous.at(-1);
           if (data.occurredOn < (last?.occurredOn || current.receivedOn))
             throw new DomainError(
               "A data da etapa não pode anteceder a etapa anterior ou o recebimento.",
             );
-          const allowed =
-            data.stage === "PROCURADORIA"
-              ? current.status === "ASSESSORIA"
-              : data.stage === "MANIFESTACAO"
-                ? current.status === "PROCURADORIA_AGUARDANDO_RESPOSTA" &&
-                  last?.stage === "PROCURADORIA"
-                : data.stage === "REITORIA"
-                  ? current.status === "PROCURADORIA_AGUARDANDO_RESPOSTA" &&
-                    last?.stage === "MANIFESTACAO"
-                  : current.status === "REITORIA_AGUARDANDO_ASSINATURA" &&
-                    ["REITORIA", "ASSINATURA"].includes(last?.stage || "");
-          if (!allowed)
+          if (!allowsFlow(data.stage, current.status, last))
             throw new DomainError(
               "Etapa fora de sequência. Registre Procuradoria, manifestação, Reitoria e assinatura nesta ordem.",
             );
           const record = await tx.flow.create({ data });
-          if (data.stage === "PROCURADORIA" || data.stage === "REITORIA") {
-            const status =
-              data.stage === "PROCURADORIA"
-                ? "PROCURADORIA_AGUARDANDO_RESPOSTA"
-                : "REITORIA_AGUARDANDO_ASSINATURA";
-            await tx.demand.update({
-              where: { id: data.demandId },
-              data: { status },
-            });
-          }
           if (data.stage === "MANIFESTACAO")
             await tx.response.create({
               data: {
@@ -363,154 +397,14 @@ export async function execute(action: ActionName, raw: unknown) {
             record.id,
             JSON.stringify({ ...data, statusAnterior: current.status }),
           );
-          return { message: "Etapa registrada manualmente no fluxo jurídico." };
-        }
-        case "purchase": {
-          const data = schemas.purchase.parse(raw);
-          await demand(tx, data.demandId, true);
-          const record = await tx.purchase.create({ data });
-          await audit(
+          await updateStatus(
             tx,
             data.demandId,
-            "Processo de compra cadastrado",
-            "Processo",
-            record.id,
-            JSON.stringify(data),
+            current.status,
+            flowStatus(data.stage, data.signature),
+            data.notes,
           );
-          return {
-            message:
-              "Processo cadastrado. Inclua itens e critérios obrigatórios.",
-            purchaseId: record.id,
-          };
-        }
-        case "purchaseSettings": {
-          const data = schemas.purchaseSettings.parse(raw);
-          const record = await purchase(tx, data.purchaseId);
-          await tx.purchase.update({
-            where: { id: record.id },
-            data: { highlightThree: data.highlightThree },
-          });
-          await audit(
-            tx,
-            record.demandId,
-            "Regra de classificação atualizada",
-            "Processo",
-            record.id,
-            JSON.stringify({
-              anterior: record.highlightThree,
-              novo: data.highlightThree,
-            }),
-          );
-          return { message: "Regra de destaque atualizada." };
-        }
-        case "item": {
-          const data = schemas.item.parse(raw);
-          const parent = await purchase(tx, data.purchaseId);
-          const record = await tx.purchaseItem.create({ data });
-          await audit(
-            tx,
-            parent.demandId,
-            "Item de compra cadastrado",
-            "Item",
-            record.id,
-            JSON.stringify(data),
-          );
-          return { message: "Item incluído no processo." };
-        }
-        case "requirement": {
-          const data = schemas.requirement.parse(raw);
-          const parent = await purchase(tx, data.purchaseId);
-          const record = await tx.requirement.create({ data });
-          await audit(
-            tx,
-            parent.demandId,
-            "Requisito do edital cadastrado",
-            "Requisito",
-            record.id,
-            JSON.stringify(data),
-          );
-          return {
-            message:
-              "Requisito incluído. Reavalie as propostas para este critério.",
-          };
-        }
-        case "proposal": {
-          const data = schemas.proposal.parse(raw);
-          const parent = await purchase(tx, data.purchaseId);
-          const supplier = await tx.supplier.create({
-            data: { name: data.supplier, contact: data.contact },
-          });
-          const record = await tx.proposal.create({
-            data: {
-              purchaseId: parent.id,
-              supplierId: supplier.id,
-              priceCents: Math.round(data.price * 100),
-              receivedOn: data.receivedOn,
-              notes: data.notes,
-            },
-          });
-          await audit(
-            tx,
-            parent.demandId,
-            "Proposta cadastrada",
-            "Proposta",
-            record.id,
-            JSON.stringify(data),
-          );
-          return {
-            message: "Proposta registrada; avalie os critérios manualmente.",
-          };
-        }
-        case "evaluation": {
-          const data = schemas.evaluation.parse(raw);
-          const proposal = await tx.proposal.findUnique({
-            where: { id: data.proposalId },
-          });
-          const requirement = await tx.requirement.findUnique({
-            where: { id: data.requirementId },
-          });
-          if (
-            !proposal ||
-            !requirement ||
-            proposal.purchaseId !== requirement.purchaseId
-          )
-            throw new DomainError(
-              "Proposta e requisito devem pertencer ao mesmo processo.",
-            );
-          const parent = await purchase(tx, proposal.purchaseId);
-          const before = await tx.evaluation.findUnique({
-            where: {
-              proposalId_requirementId: {
-                proposalId: proposal.id,
-                requirementId: requirement.id,
-              },
-            },
-          });
-          const record = await tx.evaluation.upsert({
-            where: {
-              proposalId_requirementId: {
-                proposalId: proposal.id,
-                requirementId: requirement.id,
-              },
-            },
-            create: { ...data, purchaseId: parent.id, author: config.userName },
-            update: {
-              met: data.met,
-              notes: data.notes,
-              author: config.userName,
-            },
-          });
-          await audit(
-            tx,
-            parent.demandId,
-            "Proposta avaliada",
-            "Avaliação",
-            record.id,
-            JSON.stringify({ anterior: before, novo: data }),
-          );
-          return {
-            message: "Avaliação manual salva; classificação recalculada.",
-          };
+          return { message: "Etapa registrada manualmente no fluxo jurídico." };
         }
         default:
           throw new DomainError("Operação não disponível.");
@@ -534,13 +428,6 @@ export async function getData() {
         },
         responses: { orderBy: { id: "desc" } },
         flows: { orderBy: { id: "asc" } },
-        purchase: {
-          include: {
-            items: true,
-            requirements: true,
-            proposals: { include: { supplier: true, evaluations: true } },
-          },
-        },
       },
     }),
     db.contact.findMany({ orderBy: { name: "asc" } }),
@@ -559,7 +446,12 @@ export async function getData() {
         ) === label,
     ).length;
   return {
-    demands,
+    demands: demands.map((demand) => ({
+      ...demand,
+      flows: demand.flows.map((flow) =>
+        flow.stage === "ASSINATURA" ? flow : { ...flow, signature: null },
+      ),
+    })),
     contacts,
     events,
     metrics: {
@@ -584,4 +476,3 @@ export async function getData() {
 }
 export type Snapshot = Awaited<ReturnType<typeof getData>>;
 export type DemandView = Snapshot["demands"][number];
-export type PurchaseView = NonNullable<DemandView["purchase"]>;

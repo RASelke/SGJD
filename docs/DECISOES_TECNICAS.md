@@ -1,5 +1,13 @@
 # Decisões técnicas do protótipo SGDJ
 
+<<<<<<< Updated upstream
+## Fontes e recorte de aceite
+
+- O arquivo acadêmico disponível é [Documentacao_Final_Completa.docx](../referencias/Documentacao_Final_Completa.docx). O nome `Documento_Base_SGDJ_AV3.docx` aparece em instruções do pacote. O DOCX disponível e a [transcrição dos requisitos](01_REQUISITOS_COMPLETOS.md) preservam RS01–RS41.
+- A planilha de referência deixa fora RS37–RS39 da aba de requisitos e RS37–RS39 e RS41 da matriz. RU14 e RU16 também estão ausentes na matriz. A rastreabilidade segue o DOCX e o catálogo.
+- A classificação **Fora do protótipo** para RS36–RS39 segue o recorte de aceite desta demonstração. Na fonte acadêmica, RS36 refere-se ao histórico do fluxo jurídico e RS37–RS39 ao módulo de compras e licitações. A aplicação preserva a linha do tempo e a auditoria de RS32–RS35 e RS40. O módulo de compras fica fora da interface, persistência e dados de demonstração. RS31 permanece como evolução futura. As referências acadêmicas foram preservadas.
+=======
+<<<<<<< Updated upstream
 1. **Fontes conferidas.** Foram lidos os documentos 00–10, as cinco skills, o DOCX disponível, a planilha e o desenho preliminar. `Documento_Base_SGDJ_AV3.docx`, citado em alguns textos do kit, não está no pacote. O arquivo efetivamente disponível é `referencias/Documentacao_Final_Completa.docx`. Nenhuma referência original foi alterada.
 2. **Divergência da matriz.** A planilha não contém RS37–RS39 na aba de requisitos nem as colunas RS37–RS39 e RS41 na matriz. RU14 e RU16 também não aparecem nessa matriz. O DOCX e a transcrição consolidada incluem esses requisitos. A implementação segue essas fontes de maior prioridade; a rastreabilidade gerada mantém todos os 41 RS.
 3. **Stack.** Não havia aplicação anterior. Adotados Next.js App Router, React, TypeScript estrito, Tailwind CSS 4, estilos próprios, Lucide, Zod, Prisma 6 e SQLite. Formulários React com validação Zod compartilhada são a alternativa tipada ao React Hook Form. A distribuição do painel usa barras CSS, sem dependência de gráficos decorativos. Documentação técnica consultada: [instalação Next.js](https://nextjs.org/docs/app/getting-started/installation) e [Prisma SQLite v6](https://www.prisma.io/docs/orm/v6/overview/databases/sqlite).
@@ -15,3 +23,29 @@
 13. **Seed e testes.** O seed usa transação e marcador de carga; execuções posteriores preservam os registros. Datas relativas são calculadas apenas na primeira carga. Testes usam bancos e diretórios temporários independentes do banco de demonstração.
 14. **Ambiente de execução.** O ambiente inicial tinha Python/Deno e não tinha Node/npm. Foi preparado Node 22 em `/tmp` sem alterar instalação global. Prisma exigiu criação prévia do arquivo SQLite; `scripts/migrate.mjs` cria diretório/arquivo sem truncar dados e executa as migrações. Alguns testes/build exigiram execução fora do sandbox por bloqueios de subprocessos e sockets. Isso não é requisito para execução normal na máquina do apresentador.
 15. **Dependências.** Lockfile incluído. Overrides de dependências transitivas do ferramental foram usados para corrigir avisos concretos de instalação, mantendo Prisma 6. Executor Vitest atualizado. Validar alterações futuras pelo mesmo conjunto de testes.
+=======
+## Revisão das referências
+
+- O [DOCX consolidado](../referencias/Documentacao_Final_Completa.docx) é a fonte acadêmica vigente. Esta revisão segue o escopo indicado pelo usuário e usa a planilha e os diagramas anexados como insumos.
+- Foram retirados RU14, RU16, RS37–RS39 e RD08–RD09. Os demais identificadores foram preservados. O catálogo anterior tinha 81 IDs quando incluía RS41 e 80 quando ele era omitido. O painel existe no protótipo e RS41 já constava no catálogo da planilha anexada, mas faltava na matriz. Com o vínculo direto RU13 × RS41 e as sete exclusões, o total vigente é 74 (15 RU, 38 RS, 9 RNF, 7 RD e 5 RI).
+- RU12 depende diretamente de RS32–RS36. RS27–RS30 complementam RU12 por cobrirem cadastro, documentos e consulta dos pareceres. RS36 descreve a linha do tempo do fluxo, implementada por `Flow` e `Event`. RS31 permanece futuro. Nas diferenças de redação em RNF06, RNF07 e RNF08 entre os anexos, a matriz adota o texto do DOCX.
+- O [diagrama de classes revisado](../referencias/Diagrama_Classes_SGDJ.svg) descreve o modelo conceitual. Os pontos marcados com † remetem às diferenças documentadas na seção 9.6 do DOCX e no [modelo de dados](03_MODELO_DE_DADOS.md). O diagrama de casos de uso da Figura 2 desvincula a tramitação jurídica da seleção de uma solicitação. O rascunho de classes e o ZIP de PlantUML são registros históricos da modelagem.
+>>>>>>> Stashed changes
+
+## Arquitetura e dados
+
+- A aplicação usa Next.js App Router, React, TypeScript, Tailwind CSS, Zod, Prisma 6 e SQLite. Os módulos compartilham a rota `app/[[...path]]` e o estado da interface no layout raiz. O navegador navega em uma interface de página única e recebe de `GET /api/dados` um conjunto completo de demandas, contatos, eventos, indicadores e parâmetros. Buscas e filtros operam sobre esse conjunto local. `lib/services.ts` valida as mutações e registra eventos. `lib/domain.ts` concentra cálculos e estados. `lib/files.ts` controla acesso aos anexos por ID.
+- O `Pedido` do diagrama preliminar virou os campos `origin` e `originDetails` de `Demand`. `Contact` representa pessoa, setor e campus. `User` representa o operador fictício para autoria e auditoria. A manifestação do Procurador fica na etapa `Flow` e em um registro consultável `Response` do tipo `MANIFESTACAO`. O parecer usa `Response` do tipo `PARECER` com palavras-chave e tipo de processo. O fluxo é associado à demanda. O autor de `Document` é uma chave para `User`, com data própria em `createdAt`.
+- Chaves estrangeiras compostas garantem que solicitação, resposta e documento associados pertençam à mesma demanda. A solicitação recebe uma resposta principal. O modelo reconhece o estado arquivado de solicitação para consulta e bloqueio de resposta. A interface oferece encerramento e arquivamento para demandas. Cancelamento é uma situação da demanda. Atraso é calculado com base no prazo vigente e na condição ativa.
+- Alteração e evento são gravados na mesma transação. Eventos e versões de prazo têm gatilhos SQLite de imutabilidade. A gravação do arquivo no disco é combinada com transação dos metadados e do evento e com remoção compensatória do arquivo em caso de falha. Demandas canceladas ou arquivadas permitem consulta a documentos e pareceres. Demandas concluídas admitem complementação documental e inclusão de parecer com auditoria.
+
+## Fluxo e parâmetros provisórios
+
+- A Assessoria registra o encaminhamento à Procuradoria, a manifestação, o encaminhamento à Reitoria e a situação da assinatura. As datas devem acompanhar a ordem das etapas. A manifestação volta para a Assessoria. **Aguardando** mantém a demanda na Reitoria. **Assinada externamente**, **Devolvida** e **Cancelada** retornam à Assessoria. Uma devolução admite novo encaminhamento à Reitoria. A conclusão ou o arquivamento da demanda exige ação própria. E-mail, SIGAA e assinatura externa usam registro manual com aviso na interface.
+- Datas civis são armazenadas em `YYYY-MM-DD`. A auditoria usa horário UTC e exibe `America/Sao_Paulo`. A contagem exclui o dia inicial. Dias úteis excluem fins de semana e as datas de `HOLIDAYS`. O alerta padrão considera três dias corridos incluindo o vencimento no próprio dia. A prorrogação parte do vencimento vigente e preserva as versões. A equipe informa a duração conforme o cenário fictício.
+- Os anexos ficam em pasta local privada com nome físico gerado e acesso pelo ID. A validação usa tamanho, extensão e assinatura básica do formato. O limite e as extensões são definidos em configuração. PDF, imagem e texto podem ser abertos no navegador. DOCX e XLSX são oferecidos para download.
+- O seed é transacional e idempotente. As datas relativas são calculadas na primeira carga. `db:migrate` prepara o arquivo SQLite e aplica a migração sem truncar o conteúdo. `db:reset` recria banco, anexos e seed de demonstração quando os alvos ficam em caminhos separados dentro de `storage/`. Vitest e Playwright usam banco e pasta temporários próprios.
+<<<<<<< Updated upstream
+=======
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes

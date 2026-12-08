@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1210" viewBox="0 0 1160 1210" role="img"><title>SGDJ — Diagrama de classes do domínio</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#4b6479" stroke-width="1.5"/></marker></defs>
+<rect x="0" y="0" width="1160" height="1210" rx="0" fill="#ffffff" stroke="none" stroke-width="1.6"/>
+<text x="32" y="43" font-size="34" font-weight="700" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">SGDJ  |  Diagrama de classes do domínio</text>
+<text x="32" y="75" font-size="20" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">Modelo conceitual da especificação. O símbolo † indica diferença na implementação local.</text>
+<rect x="32" y="113" width="302" height="124" rx="0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<rect x="32" y="113" width="302" height="38" rx="0" fill="#e4eff8" stroke="#56728c" stroke-width="1.6"/>
+<text x="183.0" y="139" font-size="22" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">OrigemDemanda †</text>
+<text x="44" y="175" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">canal : CanalOrigem</text>
+<text x="44" y="199" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">identificadorExterno : Texto [0..1]</text>
+<text x="44" y="223" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">detalhes : Texto</text>
+<rect x="424" y="113" width="312" height="208" rx="0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<rect x="424" y="113" width="312" height="38" rx="0" fill="#e4eff8" stroke="#56728c" stroke-width="1.6"/>
+<text x="580.0" y="139" font-size="22" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">Demanda</text>
+<text x="436" y="175" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">id : Inteiro | código : Texto</text>
+<text x="436" y="199" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">assunto, descrição : Texto</text>
+<text x="436" y="223" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">tipoProcesso : Texto</text>
+<text x="436" y="247" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">dataRecebimento : Data</text>
+<text x="436" y="271" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">status : StatusDemanda</text>
+<path d="M424 281h312" fill="none" stroke="#4b6479" stroke-width="1.8"/>
+<text x="436" y="304" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">prorrogarPrazo()</text>
+<rect x="826" y="113" width="302" height="100" rx="0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<rect x="826" y="113" width="302" height="38" rx="0" fill="#e4eff8" stroke="#56728c" stroke-width="1.6"/>
+<text x="977.0" y="139" font-size="22" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">Usuario</text>
+<text x="838" y="175" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">id : Texto</text>
+<text x="838" y="199" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">nome : Texto</text>
+<path d="M334 174H424" fill="none" stroke="#4b6479" stroke-width="1.8"/>
+<text x="350" y="163" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">1</text>
+<text x="409" y="163" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">1</text>
+<path d="M736 174H826" fill="none" stroke="#4b6479" stroke-width="1.8"/>
+<text x="758" y="163" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">0..*</text>
+<text x="812" y="163" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">1</text>
+<text x="781" y="201" font-size="15" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">responsável †</text>
+<rect x="32" y="365" width="302" height="172" rx="0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<rect x="32" y="365" width="302" height="38" rx="0" fill="#e4eff8" stroke="#56728c" stroke-width="1.6"/>
+<text x="183.0" y="391" font-size="22" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">VersaoPrazo</text>
+<text x="44" y="427" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">prazoDias : Inteiro</text>
+<text x="44" y="451" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">tipoContagemPrazo : Contagem</text>
+<text x="44" y="475" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">dataBase, dataLimite : Data</text>
+<text x="44" y="499" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">motivo : Texto</text>
+<text x="44" y="523" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">anterior : VersaoPrazo [0..1]</text>
+<rect x="424" y="365" width="312" height="184" rx="0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<rect x="424" y="365" width="312" height="38" rx="0" fill="#e4eff8" stroke="#56728c" stroke-width="1.6"/>
+<text x="580.0" y="391" font-size="22" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">Solicitacao</text>
+<text x="436" y="427" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">assunto, conteúdo : Texto</text>
+<text x="436" y="451" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">dataEnvio : Data</text>
+<text x="436" y="475" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">dataLimite : Data [0..1]</text>
+<text x="436" y="499" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">status : StatusSolicitacao</text>
+<path d="M424 509h312" fill="none" stroke="#4b6479" stroke-width="1.8"/>
+<text x="436" y="532" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">verificaAtraso()</text>
+<rect x="826" y="365" width="302" height="100" rx="0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<rect x="826" y="365" width="302" height="38" rx="0" fill="#e4eff8" stroke="#56728c" stroke-width="1.6"/>
+<text x="977.0" y="391" font-size="22" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">Contato</text>
+<text x="838" y="427" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">nome, setor, campus : Texto</text>
+<text x="838" y="451" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">e-mail : Texto [0..1]</text>
+<path d="M424 265H380V340H183V365" fill="none" stroke="#4b6479" stroke-width="1.8"/>
+<text x="410" y="255" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">1</text>
+<text x="204" y="357" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">0..*</text>
+<path d="M580 321V365" fill="none" stroke="#4b6479" stroke-width="1.8"/>
+<text x="597" y="339" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">1</text>
+<text x="604" y="358" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">0..*</text>
+<path d="M736 431H826" fill="none" stroke="#4b6479" stroke-width="1.8"/>
+<text x="758" y="420" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">0..*</text>
+<text x="811" y="420" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">1</text>
+<rect x="32" y="602" width="302" height="220" rx="0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<rect x="32" y="602" width="302" height="38" rx="0" fill="#e4eff8" stroke="#56728c" stroke-width="1.6"/>
+<text x="183.0" y="628" font-size="22" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">ManifestacaoJuridica †</text>
+<text x="44" y="664" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">tipo : TipoManifestacao</text>
+<text x="44" y="688" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">assunto, resumo : Texto</text>
+<text x="44" y="712" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">palavrasChave, tipoProcesso</text>
+<text x="44" y="736" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">dataEncaminhamentoProcuradoria</text>
+<text x="44" y="760" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">dataRetornoProcuradoria</text>
+<text x="44" y="784" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">dataEncaminhamentoReitoria</text>
+<text x="44" y="808" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">situacaoAssinatura, dataAssinatura</text>
+<rect x="424" y="602" width="312" height="124" rx="0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<rect x="424" y="602" width="312" height="38" rx="0" fill="#e4eff8" stroke="#56728c" stroke-width="1.6"/>
+<text x="580.0" y="628" font-size="22" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">RespostaSolicitacao †</text>
+<text x="436" y="664" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">remetente : Texto</text>
+<text x="436" y="688" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">assunto, conteúdo : Texto</text>
+<text x="436" y="712" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">dataRecebimento : Data</text>
+<rect x="826" y="602" width="302" height="124" rx="0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<rect x="826" y="602" width="302" height="38" rx="0" fill="#e4eff8" stroke="#56728c" stroke-width="1.6"/>
+<text x="977.0" y="628" font-size="22" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">Alteracao</text>
+<text x="838" y="664" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">ação, entidade, detalhes : Texto</text>
+<text x="838" y="688" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">dataHora : DataHora</text>
+<text x="838" y="712" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">alteradoPor : Usuario</text>
+<path d="M424 292H360V578H183V602" fill="none" stroke="#4b6479" stroke-width="1.8"/>
+<text x="405" y="282" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">1</text>
+<text x="208" y="594" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">0..*</text>
+<path d="M580 549V602" fill="none" stroke="#4b6479" stroke-width="1.8"/>
+<text x="596" y="572" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">1</text>
+<text x="604" y="594" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">0..1</text>
+<path d="M736 254H792V425Q803 431 792 437V573H913V602" fill="none" stroke="#4b6479" stroke-width="1.8"/>
+<text x="754" y="244" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">1</text>
+<text x="938" y="594" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">0..*</text>
+<path d="M1128 165H1141V698H1128" fill="none" stroke="#4b6479" stroke-width="1.8"/>
+<text x="1115" y="189" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">1</text>
+<text x="1108" y="691" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">0..*</text>
+<rect x="738" y="442" width="86" height="20" rx="0" fill="#ffffff" stroke="none" stroke-width="1.6"/>
+<text x="781" y="458" font-size="16" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">destinatário</text>
+<rect x="424" y="842" width="312" height="196" rx="0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<rect x="424" y="842" width="312" height="38" rx="0" fill="#e1f2e9" stroke="#56728c" stroke-width="1.6"/>
+<text x="580.0" y="868" font-size="22" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">Documento</text>
+<text x="436" y="904" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">nomeOriginal : Texto</text>
+<text x="436" y="928" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">nomeArmazenado : Texto</text>
+<text x="436" y="952" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">tipoDocumento : Texto</text>
+<text x="436" y="976" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">adicionadoEm : DataHora</text>
+<text x="436" y="1000" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">adicionadoPor : Usuario</text>
+<text x="436" y="1024" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">isDocumentoAssinado : Booleano †</text>
+<path d="M580 726V842" fill="none" stroke="#4b6479" stroke-width="1.8"/>
+<text x="606" y="746" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">0..1</text>
+<text x="605" y="829" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">0..*</text>
+<text x="614" y="787" font-size="17" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">anexos de apoio</text>
+<path d="M183 822V915H424" fill="none" stroke="#4b6479" stroke-width="1.8"/>
+<text x="211" y="843" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">0..1</text>
+<text x="399" y="905" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">0..*</text>
+<text x="271" y="904" font-size="16" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">formal / assinado †</text>
+<path d="M736 303H769V425Q780 431 769 437V926H736" fill="none" stroke="#4b6479" stroke-width="1.8"/>
+<text x="754" y="294" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">1</text>
+<text x="757" y="916" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">0..*</text>
+<path d="M1080 213V231H1150V985H736" fill="none" stroke="#4b6479" stroke-width="1.8"/>
+<text x="1097" y="254" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">1</text>
+<text x="757" y="974" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">0..*</text>
+<text x="32" y="1055" font-size="17" font-weight="600" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">CanalOrigem  EMAIL, MENSAGEM, PRESENCIAL, SIGAA, CORREIO, OUTRO</text>
+<text x="32" y="1084" font-size="17" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">Contagem  DIAS_UTEIS, DIAS_CORRIDOS   ·   TipoManifestacao  PARECER, MANIFESTACAO, DECISAO, IMPUGNACAO, OUTRA</text>
+<text x="32" y="1196" font-size="17" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">Atraso é derivado da data limite e do estado. Cada prorrogação cria uma versão de prazo (RD03).</text>
+<text x="32" y="1113" font-size="16" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">StatusSolicitacao  PENDENTE, CONCLUIDA, ARQUIVADA   ·   SituacaoAssinatura  AGUARDANDO, ASSINADA, DEVOLVIDA, CANCELADA</text>
+<text x="32" y="1142" font-size="15" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">StatusDemanda  ASSESSORIA, PROCURADORIA_AGUARDANDO_RESPOSTA, REITORIA_AGUARDANDO_ASSINATURA,</text>
+<text x="32" y="1164" font-size="15" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">CONCLUIDA, CANCELADA, ARQUIVADA</text>
+</svg>

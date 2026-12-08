@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="973" viewBox="0 0 1160 973" role="img"><title>SGDJ — Casos de uso de solicitações de informação e fluxo jurídico</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#4b6479" stroke-width="1.5"/></marker></defs>
+<rect x="0" y="0" width="1160" height="973" rx="0" fill="#ffffff" stroke="none" stroke-width="1.6"/>
+<text x="32" y="44" font-size="32" font-weight="700" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">SGDJ  |  Solicitações de informação e fluxo jurídico</text>
+<rect x="165" y="66" width="963" height="870" rx="10" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<text x="186" y="97" font-size="22" font-weight="700" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">Sistema de Gestão de Demandas Jurídicas</text>
+<rect x="188" y="117" width="917" height="137" rx="8" fill="#f4f8fb" stroke="#9db4c6" stroke-width="1.6"/>
+<text x="212" y="148" font-size="22" font-weight="700" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">Consulta geral</text>
+<rect x="188" y="270" width="917" height="192" rx="8" fill="#f4f8fb" stroke="#9db4c6" stroke-width="1.6"/>
+<text x="212" y="301" font-size="22" font-weight="700" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">Sobre uma solicitação selecionada  |  RU11</text>
+<rect x="188" y="478" width="917" height="435" rx="8" fill="#eff7f2" stroke="#91b6a3" stroke-width="1.6"/>
+<text x="212" y="509" font-size="22" font-weight="700" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">Sobre uma demanda selecionada  |  RU07 e RU12</text>
+<circle cx="72" cy="450" r="13" fill="none" stroke="#4b6479" stroke-width="2"/>
+<path d="M72 463V510 M50 481H94 M72 510L53 534 M72 510L91 534" fill="none" stroke="#4b6479" stroke-width="1.8"/>
+<text x="20" y="564" font-size="20" font-weight="700" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">Usuário da</text>
+<text x="20" y="589" font-size="20" font-weight="700" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">Assessoria</text>
+<text x="20" y="614" font-size="20" font-weight="700" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">Jurídica</text>
+<path d="M94 482H147V197H225 M147 482V853 M147 373H225 M147 565H225 M147 637H225 M147 709H225 M147 781H225 M147 853H225" fill="none" stroke="#4b6479" stroke-width="1.8"/>
+<ellipse cx="365" cy="197" rx="140.0" ry="35.0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<text x="365" y="192.0" font-size="20" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">Consultar solicitações</text>
+<text x="365" y="216.0" font-size="20" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">pendentes ou respondidas</text>
+<ellipse cx="365" cy="373" rx="140.0" ry="35.0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<text x="365" y="368.0" font-size="20" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">Registrar resposta</text>
+<text x="365" y="392.0" font-size="20" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">informacional (RS24)</text>
+<ellipse cx="791" cy="373" rx="163.5" ry="35.0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<text x="791" y="368.0" font-size="20" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">Vincular resposta</text>
+<text x="791" y="392.0" font-size="20" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">à solicitação (RD05)</text>
+<path d="M505 373H627" fill="none" stroke="#4b6479" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="567" y="360" font-size="17" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">«include»</text>
+<text x="224" y="437" font-size="18" font-weight="400" text-anchor="start" font-family="Arial, sans-serif" fill="#172f45">A seleção da solicitação dá contexto ao registro e à auditoria da resposta.</text>
+<ellipse cx="365" cy="565" rx="140.0" ry="31.0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<text x="365" y="560.0" font-size="20" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">Registrar solicitação</text>
+<text x="365" y="584.0" font-size="20" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">de informação (RS22)</text>
+<ellipse cx="365" cy="637" rx="140.0" ry="31.0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<text x="365" y="632.0" font-size="20" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">Encaminhar à</text>
+<text x="365" y="656.0" font-size="20" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">Procuradoria (RS32)</text>
+<ellipse cx="365" cy="709" rx="140.0" ry="31.0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<text x="365" y="704.0" font-size="20" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">Registrar manifestação</text>
+<text x="365" y="728.0" font-size="20" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">do Procurador (RS33)</text>
+<ellipse cx="365" cy="781" rx="140.0" ry="31.0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<text x="365" y="776.0" font-size="20" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">Encaminhar à</text>
+<text x="365" y="800.0" font-size="20" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">Reitoria (RS34)</text>
+<ellipse cx="365" cy="853" rx="140.0" ry="31.0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<text x="365" y="848.0" font-size="20" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">Registrar situação</text>
+<text x="365" y="872.0" font-size="20" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">da assinatura (RS35)</text>
+<ellipse cx="791" cy="565" rx="163.5" ry="31.0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<text x="791" y="572.0" font-size="20" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">Registrar destinatário (RS23)</text>
+<path d="M505 565H627" fill="none" stroke="#4b6479" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="567" y="553" font-size="17" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">«include»</text>
+<ellipse cx="817" cy="745" rx="179.0" ry="40.0" fill="#ffffff" stroke="#56728c" stroke-width="1.6"/>
+<text x="817" y="740.0" font-size="20" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">Registrar histórico</text>
+<text x="817" y="764.0" font-size="20" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">do fluxo jurídico (RS36, RS40)</text>
+<path d="M505 637C564 637 570 730 645 730" fill="none" stroke="#4b6479" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<path d="M505 709C564 709 570 740 645 740" fill="none" stroke="#4b6479" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<path d="M505 781C564 781 570 750 645 750" fill="none" stroke="#4b6479" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<path d="M505 853C564 853 570 760 645 760" fill="none" stroke="#4b6479" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="578" y="630" font-size="17" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">«include»</text>
+<text x="815" y="820" font-size="18" font-weight="600" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">Assessoria Jurídica → Procuradoria → Reitoria</text>
+<text x="815" y="846" font-size="18" font-weight="400" text-anchor="middle" font-family="Arial, sans-serif" fill="#172f45">As etapas são registradas no dossiê da demanda.</text>
+</svg>

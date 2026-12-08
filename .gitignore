@@ -2,6 +2,9 @@ node_modules/
 .next/
 *.tsbuildinfo
 .env
+.env.*
+!.env.example
+next-env.d.ts
 storage/*
 !storage/.gitkeep
 prisma/*.db*

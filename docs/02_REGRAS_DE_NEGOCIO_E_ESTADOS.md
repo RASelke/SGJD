@@ -75,7 +75,7 @@ Registrar, no mínimo:
 - entidade/registro afetado;
 - descrição e, quando aplicável, campo alterado, valor anterior, novo valor e motivo.
 
-Eventos típicos: criação/edição de demanda, alteração de status, inclusão de documento, criação de solicitação, registro de resposta, encaminhamento, manifestação, mudança de assinatura, ajuste/prorrogação de prazo, cadastro de parecer, avaliação de proposta e arquivamento. Histórico é append-only no protótipo: não criar edição/exclusão de eventos (RS14, RS40, RNF03/RNF04).
+Eventos típicos: criação/edição de demanda, alteração de status, inclusão de documento, criação de solicitação, registro de resposta, encaminhamento, manifestação, mudança de assinatura, ajuste/prorrogação de prazo, cadastro de parecer e arquivamento. Histórico é append-only no protótipo: não criar edição/exclusão de eventos (RS14, RS40, RNF03/RNF04).
 
 ## 7. Fluxo Assessoria–Procuradoria–Reitoria
 
@@ -97,15 +97,7 @@ O protótipo é um registrador do fluxo. Não enviar documentos automaticamente 
 - O desenho preliminar inclui `PARECER` em `TipoResposta`, enquanto a seção de revisão pede decidir entre classe própria e especialização de Resposta. Para o protótipo, adotar uma decisão simples: **parecer é um tipo de resposta/manifestação**, identificado por `tipo = PARECER`, com metadados adicionais de pesquisa (assunto, palavras-chave e tipo de processo). Evitar duplicar conteúdo em duas entidades.
 - RS31 (pareceres semelhantes) é futuro e não deve ser implementado.
 
-## 9. Compras e licitações
-
-- Uma demanda de compra/licitação deve armazenar produto/serviço, quantidade, especificações e requisitos obrigatórios (RS37).
-- Registrar propostas e seus fornecedores, preços e respostas aos requisitos obrigatórios (RS38).
-- Uma proposta só é elegível quando todos os requisitos obrigatórios aplicáveis estiverem marcados como atendidos. A equipe/usuário deve registrar a avaliação; não usar IA para avaliar documentos nem inferir atendimento.
-- Ordenar por preço apenas as propostas elegíveis (RS39, RD08).
-- Quando o processo exigir contato sequencial, destacar as três propostas elegíveis de menor preço para apoio ao responsável (RD09). Não selecionar vencedor, adjudicar, contratar ou enviar contatos automaticamente.
-
-## 10. Dashboard
+## 9. Dashboard
 
 Os indicadores devem ser calculados a partir dos dados persistidos, e não de números fixos. No mínimo, mostrar:
 
@@ -118,6 +110,6 @@ Os indicadores devem ser calculados a partir dos dados persistidos, e não de n�
 
 Quando não houver registros, mostrar zero e um estado vazio informativo, sem gráficos quebrados.
 
-## 11. Tipo de resposta versus status
+## 10. Tipo de resposta versus status
 
 No desenho de classes, `CANCELADA` aparece em `TipoResposta`. Para o protótipo, tratar cancelamento como situação/status do registro e não como tipo de conteúdo da resposta. Tipos de resposta: `MANIFESTACAO`, `PARECER`, `DECISAO`, `IMPUGNACAO` e, se necessário, `OUTRA`. Estados do registro devem ser modelados separadamente.

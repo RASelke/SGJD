@@ -1,25 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
-const evidence = "docs/evidencias";
-test("Cadastro de contato e processo de compra pelos formulários", async ({
-  page,
-  request,
-}) => {
-  const snapshot = await (await request.get("/api/dados")).json();
-  const created = await (
-    await request.post("/api/acoes", {
-      data: {
-        action: "demand",
-        data: {
-          subject: "Compra fictícia do navegador",
-          description: "Demanda sintética de compra",
-          origin: "EMAIL",
-          originDetails: "Demonstração",
-          receivedOn: snapshot.settings.today,
-        },
-      },
-    })
-  ).json();
+const evidence = "test-results/evidencias";
+test("Cadastro de contato pelo formulário", async ({ page }) => {
   await page.goto("/demandas/nova");
   await page
     .locator("summary")
@@ -34,86 +16,8 @@ test("Cadastro de contato e processo de compra pelos formulários", async ({
     .getByRole("button", { name: "Cadastrar contato", exact: true })
     .click();
   await expect(page.getByRole("status")).toContainText("cadastrado");
-  await page.goto("/compras");
-  await page
-    .locator("summary")
-    .filter({ hasText: "Cadastrar processo de compra" })
-    .click();
-  await page
-    .getByLabel("Demanda de origem")
-    .selectOption(String(created.demandId));
-  await page
-    .getByLabel("Referência fictícia do processo")
-    .fill("DEMO-NAVEGADOR");
-  await page
-    .getByLabel("Descrição do processo")
-    .fill("Compra sintética pelo formulário");
-  await page.getByLabel("Destacar as três menores").check();
-  await page.getByRole("button", { name: "Criar processo" }).click();
-  await expect(page).toHaveURL(/\/compras\/\d+/);
-  await page.locator("summary").filter({ hasText: "Adicionar item" }).click();
-  await page.getByLabel("Produto / serviço").fill("Equipamento fictício");
-  await page.getByLabel("Quantidade", { exact: false }).fill("2");
-  await page
-    .getByLabel("Especificação")
-    .fill("Especificação sintética do item");
-  await page
-    .getByRole("button", { name: "Adicionar item", exact: true })
-    .click();
-  await expect(
-    page.getByRole("cell", { name: "Equipamento fictício", exact: true }),
-  ).toBeVisible();
-  await page
-    .locator("summary")
-    .filter({ hasText: "Adicionar requisito" })
-    .click();
-  await page
-    .getByLabel("Descrição do critério")
-    .fill("Garantia fictícia obrigatória");
-  await page
-    .getByRole("button", { name: "Adicionar requisito", exact: true })
-    .click();
-  await expect(page.locator(".requirements")).toContainText(
-    "Garantia fictícia obrigatória",
-  );
-  await page
-    .locator("summary")
-    .filter({ hasText: "Cadastrar proposta e fornecedor" })
-    .click();
-  await page
-    .getByLabel("Nome do fornecedor fictício")
-    .fill("Fornecedor sintético do navegador");
-  await page.getByLabel("Preço total em R$").fill("150");
-  await page
-    .getByRole("button", { name: "Cadastrar proposta", exact: true })
-    .click();
-  await expect(
-    page.getByRole("cell", { name: /Fornecedor sintético do navegador/ }),
-  ).toBeVisible();
-  await page
-    .locator("summary")
-    .filter({ hasText: "Registrar / revisar avaliação manual" })
-    .click();
-  await page.getByLabel("Proposta a avaliar").selectOption({ index: 1 });
-  await page.getByLabel("Requisito do edital").selectOption({ index: 1 });
-  await page.getByLabel("Atende ao requisito selecionado").check();
-  await page.getByRole("button", { name: "Salvar avaliação manual" }).click();
-  await expect(
-    page.getByText("Entre as três menores elegíveis", { exact: true }),
-  ).toBeVisible();
-  await page
-    .locator("summary")
-    .filter({ hasText: "Configurar destaque das três menores" })
-    .click();
-  await page.getByLabel("Destacar até três propostas").uncheck();
-  await page
-    .getByRole("button", { name: "Salvar configuração do processo" })
-    .click();
-  await expect(
-    page.getByRole("cell", { name: "Sem destaque", exact: true }),
-  ).toBeVisible();
 });
-test("Fluxos da Assessoria em desktop: cadastro, dossiê, resposta, fluxo, parecer e classificação", async ({
+test("Fluxos da Assessoria em desktop: cadastro, dossiê, resposta, fluxo e parecer", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -233,12 +137,19 @@ test("Fluxos da Assessoria em desktop: cadastro, dossiê, resposta, fluxo, parec
     .locator("summary")
     .filter({ hasText: "Registrar etapa do fluxo jurídico" })
     .click();
-  for (const stage of [
-    "PROCURADORIA",
-    "MANIFESTACAO",
-    "REITORIA",
-    "ASSINATURA",
-  ]) {
+  const flowStages = [
+    ["PROCURADORIA", "Encaminhamento à Procuradoria"],
+    ["MANIFESTACAO", "Manifestação do Procurador"],
+    ["REITORIA", "Encaminhamento à Reitoria"],
+    ["ASSINATURA", "Situação da assinatura"],
+  ] as const;
+  const timeline = page.locator(".timeline li strong");
+  const submitStage = page.getByRole("button", {
+    name: "Registrar etapa manual",
+    exact: true,
+  });
+  for (const [index, [stage]] of flowStages.entries()) {
+    await expect(submitStage).toBeEnabled();
     await page
       .getByRole("combobox", { name: "Etapa", exact: true })
       .selectOption(stage);
@@ -250,10 +161,18 @@ test("Fluxos da Assessoria em desktop: cadastro, dossiê, resposta, fluxo, parec
       .fill("Etapa fictícia registrada manualmente pelo teste.");
     if (stage === "ASSINATURA")
       await page.getByLabel("Situação da assinatura").selectOption("ASSINADA");
-    await page.getByRole("button", { name: "Registrar etapa manual" }).click();
-    await expect(page.getByRole("status")).toContainText("Etapa registrada");
+    await submitStage.click();
+    await expect(timeline).toHaveText(
+      flowStages.slice(0, index + 1).map(([, label]) => label),
+    );
   }
-  await expect(page.locator(".timeline li")).toHaveCount(4);
+  await expect(
+    page.locator(".timeline li").last().getByText("ASSINADA", { exact: true }),
+  ).toBeVisible();
+  await page.screenshot({
+    path: `${evidence}/05-fluxo-juridico.png`,
+    fullPage: true,
+  });
   await page.goto(demandUrl + "?aba=pareceres");
   await page
     .locator("summary")
@@ -282,38 +201,6 @@ test("Fluxos da Assessoria em desktop: cadastro, dossiê, resposta, fluxo, parec
   ).toBeVisible();
   await page.screenshot({
     path: `${evidence}/04-pareceres.png`,
-    fullPage: true,
-  });
-  await page.goto("/compras/1");
-  const ranking = page.locator("section").filter({
-    has: page.getByRole("heading", { name: "Classificação por preço" }),
-  });
-  await expect(
-    ranking.getByRole("cell", { name: "Fornecedor Beta", exact: true }),
-  ).toBeVisible();
-  await expect(
-    ranking.getByRole("cell", { name: "Fornecedor Delta", exact: true }),
-  ).toHaveCount(0);
-  await page
-    .locator("summary")
-    .filter({ hasText: "Registrar / revisar avaliação manual" })
-    .click();
-  await page
-    .getByLabel("Proposta a avaliar")
-    .selectOption({ label: "Fornecedor Delta · R$ 15.000,00" });
-  await page
-    .getByLabel("Requisito do edital")
-    .selectOption({ label: "Garantia de 12 meses" });
-  await page.getByLabel("Atende ao requisito selecionado").check();
-  await page.getByRole("button", { name: "Salvar avaliação manual" }).click();
-  await expect(
-    ranking.getByRole("cell", { name: "Fornecedor Delta", exact: true }),
-  ).toBeVisible();
-  await expect(ranking.locator("tbody tr").first()).toContainText(
-    "Fornecedor Delta",
-  );
-  await page.screenshot({
-    path: `${evidence}/05-compras-classificacao.png`,
     fullPage: true,
   });
   await page.goto(demandUrl + "?aba=historico");
@@ -375,7 +262,6 @@ test("Mobile: navegação, ausência de transbordamento, filtros e telas vazias"
     "/solicitacoes",
     "/fluxo",
     "/pareceres",
-    "/compras",
     "/historico",
   ]) {
     await page.goto(route);
@@ -401,7 +287,7 @@ test("API: validação, integridade, indisponibilidade e recuperação visual", 
     headers: { origin: "https://exemplo-invalido.test" },
     data: { action: "demand", data: {} },
   });
-  expect(origin.status()).toBe(400);
+  expect(origin.status()).toBe(403);
   await page.route("**/api/dados", (route) =>
     route.fulfill({
       status: 500,

@@ -145,23 +145,9 @@ Mostrar os registros em linha do tempo e manter histórico. Não enviar e-mail, 
 
 Para simplificar conforme `docs/03_MODELO_DE_DADOS.md`, tratar parecer como registro de Resposta com tipo `PARECER` e metadados de pesquisa, sem duplicar conteúdo. **Não implementar RS31** (similaridade automática); é funcionalidade futura.
 
-### 6.8 Compras e licitações
+### 6.8 Histórico/auditoria
 
-- cadastrar detalhamento de compra/licitação ligado a uma demanda;
-- cadastrar produto/serviço, quantidade, especificação;
-- cadastrar requisitos obrigatórios do edital;
-- cadastrar fornecedores e propostas com preço;
-- avaliar manualmente se cada proposta atende a cada requisito obrigatório;
-- considerar elegível apenas a proposta que atende a todos os requisitos obrigatórios;
-- ordenar apenas as propostas elegíveis por preço crescente;
-- destacar as três menores somente quando o processo estiver configurado para isso;
-- mostrar claramente que a classificação é apoio à análise e não substitui a decisão administrativa.
-
-Não usar IA para ler documentos e decidir se proposta atende edital. Não escolher vencedor, adjudicar, contratar nem contatar fornecedor automaticamente.
-
-### 6.9 Histórico/auditoria
-
-Toda ação relevante deve gerar evento persistido com data/hora, usuário de demonstração, ação, registro afetado e detalhes. Incluir cadastro/edição de demanda, status, prazo/prorrogação, documento, solicitação, resposta, encaminhamento, parecer e proposta. Não permitir editar/apagar eventos históricos.
+Toda ação relevante deve gerar evento persistido com data/hora, usuário de demonstração, ação, registro afetado e detalhes. Incluir cadastro/edição de demanda, status, prazo/prorrogação, documento, solicitação, resposta, encaminhamento e parecer. Não permitir editar/apagar eventos históricos.
 
 ## 7. Regras de estado e relações do domínio
 
@@ -190,9 +176,7 @@ Vínculos obrigatórios:
 - documento sempre pertence a uma demanda principal;
 - solicitação pertence a uma demanda;
 - resposta de solicitação aponta para a solicitação original;
-- parecer fica vinculado a demanda;
-- propostas pertencem a processo de compra/licitação;
-- somente propostas elegíveis são ordenadas por preço.
+- parecer fica vinculado à demanda.
 
 ## 8. Direção visual e experiência
 
@@ -205,8 +189,9 @@ Use uma navegação lateral persistente com:
 - Solicitações de informação;
 - Fluxo jurídico;
 - Banco de pareceres;
-- Compras e licitações;
 - Histórico.
+
+O módulo de compras e licitações está fora do escopo do protótipo.
 
 Telas obrigatórias e comportamento esperado:
 
@@ -217,12 +202,11 @@ Telas obrigatórias e comportamento esperado:
 5. **Solicitações:** lista, filtros, detalhe e registro de resposta.
 6. **Fluxo jurídico:** linha do tempo e formulários de etapas manuais.
 7. **Pareceres:** pesquisa, cadastro e visualização.
-8. **Compras/licitações:** itens, requisitos, propostas, avaliação e classificação.
-9. **Histórico:** timeline consultável e somente leitura.
+8. **Histórico:** timeline consultável e somente leitura.
 
 Regras de UI:
 - Interface integralmente em português brasileiro.
-- Datas no padrão `dd/MM/yyyy`; valores em `R$`.
+- Datas no padrão `dd/MM/yyyy`.
 - Campos com rótulos visíveis, validação próxima ao campo, estados vazios/erro/sucesso/carregamento.
 - Todos os botões devem funcionar.
 - Status sempre com texto, não somente cor.
@@ -241,8 +225,7 @@ Implemente seed idempotente com dados fictícios conforme `docs/08_DADOS_DEMO_E_
 - documentos de demonstração;
 - eventos de histórico;
 - manifestações/etapas de fluxo jurídico;
-- pareceres pesquisáveis;
-- processo de compra com itens, requisitos obrigatórios, quatro propostas, ao menos uma não elegível e pelo menos três elegíveis.
+- pareceres pesquisáveis.
 
 Não usar dados reais. Não embutir conteúdo jurídico real em documentos seed.
 
@@ -283,12 +266,11 @@ Execute as etapas abaixo sem parar para pedir autorização após o planejamento
 6. Implementar Dashboard e módulos de demandas/documentos/prazos.
 7. Implementar solicitações/respostas e fluxo jurídico.
 8. Implementar banco de pareceres.
-9. Implementar compras/licitações.
-10. Implementar seed de dados fictícios.
-11. Implementar testes de regras e fluxos principais.
-12. Executar lint, typecheck, testes e build; corrigir falhas.
-13. Se houver browser/ferramenta visual, abrir a aplicação e testar os fluxos principais em desktop e viewport mobile; capturar evidências se possível.
-14. Criar documentação de execução, limitações e roteiro de demonstração.
+9. Implementar seed de dados fictícios.
+10. Implementar testes de regras e fluxos principais.
+11. Executar lint, typecheck, testes e build; corrigir falhas.
+12. Se houver browser/ferramenta visual, abrir a aplicação e testar os fluxos principais em desktop e viewport mobile; capturar evidências se possível.
+13. Criar documentação de execução, limitações e roteiro de demonstração.
 
 Não termine após a etapa 2. O objetivo é deixar o protótipo construído no repositório.
 
@@ -317,7 +299,6 @@ Considere o trabalho pronto somente quando:
 - solicitações e respostas mantêm os vínculos corretos;
 - o fluxo jurídico pode ser registrado manualmente;
 - pareceres podem ser cadastrados e pesquisados;
-- propostas podem ser avaliadas e ordenadas corretamente;
 - o Dashboard reflete os dados do banco;
 - eventos de histórico são criados;
 - os testes relevantes foram executados ou suas limitações foram declaradas;

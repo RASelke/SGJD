@@ -2,14 +2,14 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
-const root = mkdtempSync(path.join(tmpdir(), "sgdj-e2e-"));
+const root = mkdtempSync(path.join(tmpdir(), "sgdj-e2e-")).replaceAll("\\", "/");
 const env = {
   ...process.env,
   DATABASE_URL: `file:${root}/test.db`,
   UPLOAD_DIR: `${root}/uploads`,
   NEXT_TELEMETRY_DISABLED: "1",
 };
-mkdirSync(env.UPLOAD_DIR);
+mkdirSync(env.UPLOAD_DIR, { recursive: true });
 writeFileSync(`${root}/test.db`, "");
 for (const args of [
   ["node_modules/prisma/build/index.js", "migrate", "deploy"],

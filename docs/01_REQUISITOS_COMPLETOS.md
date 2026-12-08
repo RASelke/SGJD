@@ -1,6 +1,12 @@
 # Catálogo completo de requisitos — SGDJ
 
+<<<<<<< Updated upstream
 > Fonte primária: `referencias/Documento_Base_SGDJ_AV3.docx`, seções 7.2 a 7.6. Os textos abaixo foram extraídos das tabelas da documentação revisada. Quando houver dúvida, consulte o DOCX original.
+=======
+> Fonte primária: [Documento de requisitos](../referencias/Documentacao_Final_Completa.docx), seções 7 e 8. A [matriz de rastreabilidade](../referencias/Matriz_Requisitos_RU_RS.xlsx) registra os vínculos diretos (D) e complementares (R).
+>>>>>>> Stashed changes
+
+> Na demonstração atual, o módulo de compras e licitações (RS37–RS39 no documento-base) está fora do protótipo. O catálogo preserva os requisitos acadêmicos.
 
 ## 1. Requisitos de usuário (RU)
 
@@ -16,12 +22,10 @@
 | RU08 | Acompanhar o status atual de cada demanda e saber quais demandas aguardam resposta. |
 | RU09 | Identificar como a demanda foi recebida e registrar informações da origem, como e-mail, mensagem, atendimento presencial, SIGAA, correio ou outro meio. |
 | RU10 | Consultar demandas concluídas e utilizar informações anteriores como referência em novos casos. |
-| RU11 | Registrar solicitações de informação, acompanhar respostas e manter o vínculo entre cada solicitação e sua respectiva resposta. |
-| RU12 | Acompanhar o fluxo da documentação entre Assessoria Jurídica, Procuradoria e Reitoria, registrando manifestações, datas e situação da assinatura. |
+| RU11 | Registrar solicitações de informação, acompanhar respostas informacionais de pessoas, setores ou campi e manter o vínculo entre cada solicitação e sua resposta, com anexos de apoio quando disponíveis. |
+| RU12 | Acompanhar a resposta formal da demanda, incluindo pareceres, manifestações, decisões ou impugnações, no fluxo Assessoria Jurídica → Procuradoria → Reitoria, com controle de assinatura e do documento assinado quando aplicável. |
 | RU13 | Visualizar, na tela inicial, um resumo das demandas pendentes, próximas do vencimento, atrasadas, aguardando resposta e distribuídas por status. |
-| RU14 | Cadastrar demandas relacionadas a compras e licitações, incluindo produto ou serviço, quantidade, especificações e requisitos obrigatórios. |
 | RU15 | Receber alertas visuais sobre prazos de demandas e solicitações de informação que estejam próximos do vencimento. |
-| RU16 | Apoiar a análise de propostas de compras/licitações, identificando empresas que atendam aos requisitos do edital e permitindo a classificação das propostas elegíveis por preço. |
 | RU17 | Como evolução futura, consultar sugestões de pareceres ou respostas semelhantes com base no assunto, palavras-chave e tipo de processo. |
 
 ## 2. Requisitos funcionais / requisitos de sistema (RS)
@@ -78,7 +82,7 @@
 | --- | --- |
 | RS22 | Permitir cadastrar uma solicitação de informação vinculada a uma demanda. |
 | RS23 | Registrar o destinatário da solicitação e o respectivo setor ou campus. |
-| RS24 | Vincular a resposta recebida à solicitação correspondente. |
+| RS24 | Registrar a resposta informacional recebida, vinculá-la à solicitação correspondente e permitir anexos de apoio. O registro pertence ao fluxo de informação, sem etapa de assinatura institucional. |
 | RS25 | Permitir consultar solicitações pendentes e respondidas. |
 | RS26 | Gerar alerta para solicitações próximas do vencimento. |
 
@@ -86,8 +90,8 @@
 
 | ID | Descrição |
 | --- | --- |
-| RS27 | Permitir cadastrar e armazenar pareceres. |
-| RS28 | Vincular cada parecer à demanda correspondente e aos seus documentos relacionados. |
+| RS27 | Permitir cadastrar e armazenar pareceres como manifestações jurídicas da demanda para consulta no Banco de Pareceres. |
+| RS28 | Vincular cada parecer à demanda correspondente e aos documentos formais relacionados. |
 | RS29 | Permitir pesquisar pareceres por assunto, palavras-chave, tipo de processo e outros critérios disponíveis. |
 | RS30 | Permitir visualizar pareceres anteriores e seus documentos associados. |
 | RS31 | Opcional/futuro: identificar e apresentar pareceres ou respostas semelhantes a uma nova demanda. |
@@ -96,19 +100,12 @@
 
 | ID | Descrição |
 | --- | --- |
-| RS32 | Permitir registrar o encaminhamento da documentação da Assessoria Jurídica para a Procuradoria. |
-| RS33 | Registrar datas, manifestações e resposta do Procurador. |
-| RS34 | Permitir registrar o encaminhamento da documentação à Reitoria após a etapa da Procuradoria. |
-| RS35 | Registrar a data e a situação da assinatura do Reitor, inclusive quando a assinatura ocorrer externamente ao sistema. |
+| RS32 | Permitir registrar a data de encaminhamento da documentação da demanda pela Assessoria Jurídica à Procuradoria. |
+| RS33 | Registrar o retorno da Procuradoria, com data e conteúdo da manifestação jurídica do Procurador vinculados à demanda. |
+| RS34 | Permitir registrar a data de encaminhamento da documentação da demanda à Reitoria após o retorno da Procuradoria. |
+| RS35 | Registrar a data e a situação da assinatura do Reitor e vincular ou referenciar o documento final assinado, inclusive quando a assinatura ocorrer externamente (RI04). |
 | RS36 | Manter o histórico das etapas e dos encaminhamentos desse fluxo. |
 
-### Compras e licitações
-
-| ID | Descrição |
-| --- | --- |
-| RS37 | Permitir cadastrar demandas de compras/licitações com produto ou serviço, quantidade, especificações e requisitos obrigatórios. |
-| RS38 | Permitir registrar e verificar quais propostas atendem aos requisitos obrigatórios do edital. |
-| RS39 | Permitir ordenar as propostas elegíveis por preço e identificar, quando aplicável ao processo, as três de menor valor para apoio ao contato sequencial. |
 
 ### Histórico e auditoria
 
@@ -146,11 +143,9 @@
 | RD02 | Nos casos em que houver prazo de 10 dias úteis, a data limite deverá ser calculada a partir da data de recebimento registrada para a demanda. |
 | RD03 | Quando houver prorrogação ou renovação de prazo, o novo prazo não deverá apagar o prazo anterior; ambos deverão permanecer registrados no histórico. |
 | RD04 | Cada documento, solicitação, resposta e parecer deverá estar associado à demanda correspondente, preservando a relação entre os elementos do dossiê. |
-| RD05 | Uma resposta de informação deverá estar vinculada à solicitação que a originou. |
+| RD05 | Cada solicitação de informação pode ter zero ou uma resposta informacional. Cada resposta informacional deve estar vinculada à solicitação que a originou. |
 | RD06 | No fluxo jurídico considerado no projeto, a documentação parte da Assessoria Jurídica, passa pela Procuradoria para manifestação e, após a etapa correspondente, segue para a Reitoria para assinatura quando aplicável. |
 | RD07 | Demandas concluídas deverão permanecer disponíveis para consulta histórica e reutilização de conhecimento. |
-| RD08 | Em processos de compras/licitações, somente propostas que atendam aos requisitos obrigatórios do edital deverão participar da classificação por preço. |
-| RD09 | Quando a regra do processo exigir contato sequencial com as propostas de menor valor, o sistema deverá apoiar a identificação das três propostas elegíveis de menor preço sem substituir a decisão administrativa do responsável. |
 
 ## 5. Requisitos de interface externa (RI)
 
@@ -176,19 +171,17 @@
 | RU08 | RS13, RS15 | RS14, RS16 | Alteração e listagem de demandas por status, com apoio de histórico e destaque visual. |
 | RU09 | RS07, RS08 | — | Identificação do canal de recebimento da demanda e detalhamento dos metadados de origem. |
 | RU10 | RS05, RS06, RS29, RS30 | RS27, RS28 | Consulta a demandas arquivadas e reutilização de pareceres anteriores como referência. |
-| RU11 | RS22, RS24, RS25 | RS23, RS26 | Cadastro de solicitações, vinculação de respostas e consulta de pendências com alertas. |
-| RU12 | RS32, RS33, RS34, RS35, RS36 | — | Tramitação entre Assessoria Jurídica, Procuradoria e Reitoria, manifestações e assinaturas. |
-| RU13 | RS41* | — | Painel inicial (dashboard) com indicadores consolidados de demandas, prazos e status. |
-| RU14 | RS37 | — | Cadastro de demandas de compras e licitações com itens, quantidades e requisitos do edital. |
+| RU11 | RS22, RS24, RS25 | RS23, RS26 | Solicitações e respostas informacionais, vínculo com a solicitação, pendências e alertas. |
+| RU12 | RS32, RS33, RS34, RS35, RS36 | RS27, RS28, RS29, RS30 | Resposta formal da demanda, tramitação institucional, assinatura e documentos formais. |
+| RU13 | RS41 | — | Painel inicial (dashboard) com indicadores consolidados de demandas, prazos e status. |
 | RU15 | RS16, RS26 | — | Alertas visuais para prazos de demandas e solicitações de informação próximos do vencimento. |
-| RU16 | RS38, RS39 | — | Verificação de elegibilidade técnica das propostas e ordenação por menor preço. |
 | RU17 | RS31 | — | Sugestão automatizada de pareceres ou respostas similares (evolução futura). |
 
 ## 7. Contagem conferida
 
-- RU: 17
-- RS: 41
+- RU: 15
+- RS: 38
 - RNF: 9
-- RD: 9
+- RD: 7
 - RI: 5
-- **Total: 81 requisitos.**
+- **Total: 74 requisitos.**
