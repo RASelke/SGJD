@@ -11,18 +11,18 @@ Na raiz do projeto:
 Windows (PowerShell):
 
 ```powershell
-Copy-Item .env.example .env
-npm install
-npm run db:migrate
-npm run db:seed
-npm run dev
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+npm.cmd ci --include=optional
+npm.cmd run db:migrate
+npm.cmd run db:seed
+npm.cmd run dev
 ```
 
 Linux/macOS (bash):
 
 ```bash
-cp .env.example .env
-npm install
+test -f .env || cp .env.example .env
+npm ci --include=optional
 npm run db:migrate
 npm run db:seed
 npm run dev
@@ -30,13 +30,7 @@ npm run dev
 
 Abrir **http://127.0.0.1:3000**. Preserve `.env` se já existir (sem `.env`, o padrão `file:../storage/sgdj.db` é usado). Não são necessárias credenciais institucionais.
 
-Para reensaiar a demonstração do zero (apaga banco e anexos locais, migra e semeia de novo):
-
-```bash
-npm run db:reset
-```
-
-Atenção: `db:reset` descarta os registros criados no banco local configurado.
+Para reensaiar a demonstração do zero, encerre o servidor e execute `npm.cmd run db:reset` no PowerShell ou `npm run db:reset` no bash. O comando descarta o banco e os anexos configurados, reaplica as migrações e carrega os dados sintéticos. O banco e o diretório de anexos precisam estar em caminhos distintos dentro de `storage/`.
 
 Para executar a versão compilada:
 
@@ -68,13 +62,26 @@ npm start
 | `MAX_UPLOAD_MB` | `10` | Limite provisório por arquivo |
 | `UPLOAD_EXTENSIONS` | `pdf,txt,png,jpg,jpeg,docx,xlsx` | Extensões provisórias |
 
-`db:migrate` prepara o arquivo SQLite sem truncá-lo e aplica migrações versionadas. Depois de preparado o arquivo, `npx prisma migrate deploy` também aplica essas migrações.
+`db:migrate`, `db:seed` e `db:reset` aceitam `.env` opcional. Variáveis já definidas no terminal têm prioridade. `db:migrate` prepara o arquivo SQLite sem truncá-lo e aplica migrações versionadas. Depois de preparado o arquivo, `npx prisma migrate deploy` também aplica essas migrações.
 
 Seed transacional e idempotente: oito demandas em diferentes estados, duas solicitações, três pareceres, oito documentos sintéticos e um processo com quatro propostas, três elegíveis. Datas próximas/atrasadas são relativas à **primeira carga**. Reexecutar preserva registros. Para nova carga relativa, configure outro banco e outro diretório de uploads sem remover o banco anterior.
 
 Banco, uploads, `.env`, caches e relatórios temporários não são versionados. Para reiniciar a demonstração use `npm run db:reset` (descarta os registros locais). Mudanças de calendário não reescrevem prazos anteriores.
 
 ## Validação
+
+PowerShell
+
+```powershell
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd test
+npm.cmd run build
+npx.cmd playwright install chromium
+npm.cmd run test:e2e
+```
+
+Bash
 
 ```bash
 npm run lint
@@ -89,7 +96,9 @@ Vitest usa SQLite e uploads temporários. Playwright inicia a versão compilada 
 
 Playwright grava capturas de falha e evidências do E2E em `test-results/` (não versionado). Instale o navegador uma vez com `npx playwright install chromium`.
 
-Em instalação comum os comandos não exigem acesso administrativo. O lockfile fixa as versões verificadas.
+No Windows, para usar o Microsoft Edge já instalado, defina `$env:SGDJ_BROWSER_CHANNEL = 'msedge'` antes de rodar `npm.cmd run test:e2e`.
+
+Em instalação comum os comandos não exigem acesso administrativo. O lockfile fixa as versões verificadas. A opção `--include=optional` instala o binário nativo do Rolldown correspondente à plataforma.
 
 Com o servidor aberto, `npm run evidencias` gera novamente as oito capturas em `docs/evidencias/` com os registros da demonstração.
 
