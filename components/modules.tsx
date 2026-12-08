@@ -2,7 +2,14 @@
 import { useState } from "react";
 import { historyDetails } from "@/lib/history";
 import Link from "next/link";
-import { active, dateLabel, stages, statuses, timeLabel } from "@/lib/domain";
+import {
+  active,
+  dateLabel,
+  mayComplementDemand,
+  stages,
+  statuses,
+  timeLabel,
+} from "@/lib/domain";
 import {
   Badge,
   DeadlineBadge,
@@ -523,6 +530,10 @@ export function OpinionsPage({ responseId }: { responseId?: number }) {
           .includes(q.toLocaleLowerCase("pt-BR"))) &&
       (!type || r.processType === type),
   );
+  const eligibleDemands = data.demands.filter((d) =>
+    mayComplementDemand(d.status),
+  );
+  const selectedDemand = eligibleDemands.find((d) => d.id === Number(demandId));
   return (
     <>
       <PageHeading
@@ -599,22 +610,24 @@ export function OpinionsPage({ responseId }: { responseId?: number }) {
           <label htmlFor="opinion-demand">Demanda de origem</label>
           <select
             id="opinion-demand"
-            value={demandId}
+            value={selectedDemand ? demandId : ""}
             onChange={(e) => setDemandId(e.target.value)}
+            disabled={!eligibleDemands.length}
           >
-            <option value="">Selecione…</option>
-            {data.demands.map((d) => (
+            <option value="">
+              {eligibleDemands.length
+                ? "Selecione…"
+                : "Nenhuma demanda disponível para cadastro"}
+            </option>
+            {eligibleDemands.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.code} · {d.subject}
               </option>
             ))}
           </select>
         </div>
-        {demandId && (
-          <OpinionForm
-            key={demandId}
-            demand={data.demands.find((d) => d.id === Number(demandId))!}
-          />
+        {selectedDemand && (
+          <OpinionForm key={selectedDemand.id} demand={selectedDemand} />
         )}
       </Disclosure>
       <p className="footnote">

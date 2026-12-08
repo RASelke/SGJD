@@ -5,6 +5,7 @@ import {
   active,
   dateLabel,
   deadlineAlert,
+  mayComplementDemand,
   origins,
   responseTypes,
   stages,
@@ -367,6 +368,14 @@ export function RequestForm({ demand }: { demand: DemandView }) {
 }
 export function OpinionForm({ demand }: { demand: DemandView }) {
   const { data } = useApp();
+  if (!mayComplementDemand(demand.status)) {
+    return (
+      <p className="notice">
+        O cadastro de pareceres fica indisponível em demandas canceladas ou
+        arquivadas. Os pareceres existentes continuam disponíveis para consulta.
+      </p>
+    );
+  }
   return (
     <AutoForm
       action="opinion"

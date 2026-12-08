@@ -6,6 +6,7 @@ import {
   active,
   dateLabel,
   deadlineAlert,
+  mayComplementDemand,
   statuses,
   origins,
 } from "@/lib/domain";
@@ -438,6 +439,14 @@ export function UploadForm({
   requestId?: number;
 }) {
   const { data } = useApp();
+  if (!mayComplementDemand(demand.status)) {
+    return (
+      <p className="notice">
+        O envio de anexos fica indisponível em demandas canceladas ou arquivadas.
+        Os documentos existentes continuam disponíveis para consulta.
+      </p>
+    );
+  }
   return (
     <AutoForm
       action="document"
