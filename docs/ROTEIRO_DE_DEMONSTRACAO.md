@@ -1,15 +1,25 @@
-# Roteiro de demonstração — 8 a 12 minutos
+# Roteiro de demonstração do SGDJ em 8 a 12 minutos
 
-Preparação: seguir o README; aplicar migração e seed; iniciar em `http://127.0.0.1:3000`. Usar apenas texto e arquivo fictícios. O operador já é o “Usuário de demonstração — Assessoria Jurídica”.
+## Preparar o ensaio no Windows
 
-1. **Painel · 1 minuto.** Mostrar os totais calculados, uma demanda atrasada e outra próxima do vencimento. Abrir distribuição por etapa. Explicar que atraso não substitui a etapa institucional.
-2. **Demandas · 1 minuto.** Abrir Demandas, pesquisar por “minuta”, filtrar origem e limpar. Consultar DMD-0004 concluída para mostrar preservação do conhecimento.
-3. **Cadastro · 1 minuto.** Nova demanda: assunto “Consulta fictícia para apresentação”, descrição genérica, origem E-mail e recebimento de hoje. Definir prazo de dois dias corridos e salvar. Mostrar o código gerado. Abrir “Editar informações” e alterar descrição.
-4. **Dossiê e prazo · 1 minuto.** Na aba Documentos, anexar um TXT fictício e usar Abrir/Baixar. Em Visão geral, “Prorrogar prazo”: cinco dias úteis a partir do limite vigente e justificativa fictícia. Mostrar as duas versões do prazo.
-5. **Solicitação e resposta · 2 minutos.** Na aba Solicitações e respostas, criar solicitação para um contato de demonstração. É possível cadastrar novo contato sem criar login. Abrir a solicitação, registrar resposta de tipo Outra com resumo fictício e data atual. Mostrar “Respondida / concluída”, vínculo com demanda e solicitação e anexar documento à resposta.
-6. **Fluxo jurídico · 2 minutos.** Na mesma demanda, abrir Fluxo jurídico e registrar sucessivamente Procuradoria, manifestação, Reitoria e assinatura com situação Assinada externamente. Preencher participante fictício, data atual e observações em cada etapa. Apontar o aviso de registro manual e a linha do tempo. A assinatura não encerra automaticamente a demanda.
-7. **Pareceres · 1 minuto.** No Banco de pareceres pesquisar “orientação”, filtrar tipo de processo e abrir o parecer e seu TXT. Para novo registro, escolher demanda, informar assunto, palavras-chave, tipo e resumo fictícios; anexar o documento no detalhe. Similaridade automática é futura.
-8. **Compras · 1 a 2 minutos.** Abrir DEMO-COMPRA-001, conferir item, requisitos e quatro propostas. Fornecedor Delta tem preço menor, mas não atende à garantia e fica fora da classificação. Registrar/revisar avaliação manual; marcar atendimento à garantia e observar Delta entrar no ranking. Desativar destaque das três menores para demonstrar a configuração. Não existe escolha automática de vencedor.
-9. **Histórico e encerramento · 1 minuto.** Voltar à demanda criada, mostrar todos os eventos e seus autores/datas. Concluir com motivo, confirmar e localizar a demanda concluída. Arquivar com justificativa e consultar novamente. Voltar ao painel para mostrar os indicadores atualizados.
+Com as dependências instaladas conforme o [README](../README.md), encerre o servidor local e execute na raiz do projeto no PowerShell.
 
-Evidências automatizadas e seus limites estão em `docs/VALIDACAO_EXECUTADA.md`. Capturas de demonstração ficam em `docs/evidencias/`.
+```powershell
+npm.cmd run db:reset
+npm.cmd run build
+npm.cmd start
+```
+
+O reset descarta o banco e os anexos configurados e recarrega apenas os cenários fictícios. Use o comando em uma base de demonstração. Abra [o painel local](http://127.0.0.1:3000) como Usuário de demonstração da Assessoria Jurídica. Separe um arquivo TXT de teste com uma frase fictícia. Para criá-lo, abra outro PowerShell e execute `'Arquivo fictício para a apresentação acadêmica.' | Set-Content -LiteralPath "$env:TEMP/sgdj-demo.txt" -Encoding utf8`.
+
+## Apresentar ao professor
+
+1. **Painel e filtros · 1 minuto.** Confira oito demandas, cinco em acompanhamento, uma próxima do prazo, uma atrasada e uma solicitação pendente. Abra os cartões **Próximas do vencimento** e **Demandas atrasadas** para ver cada filtro aplicado à lista. Pesquise `minuta` para localizar DMD-0001, **Análise de minuta de termo de cooperação**. Mostre em DMD-0002 que o rótulo de prazo atrasado convive com a etapa **Aguardando Procuradoria**.
+2. **Cadastrar e editar · 2 minutos.** Em **Nova demanda**, use o assunto `Consulta fictícia para apresentação`, descrição de teste, origem E-mail, detalhes de origem fictícios e recebimento de hoje. Informe dois dias corridos para o prazo inicial, cadastre e anote o código gerado. Use **Editar informações da demanda** para ajustar a descrição. Em **Documentos**, anexe o TXT e experimente **Abrir** e **Baixar**.
+3. **Conferir a prorrogação · 1 minuto.** Abra a DMD-0003, **Consulta sobre registro de atividade de extensão**, na aba **Visão geral**. Confira o prazo **Vigente** já cadastrado. Em **Prorrogar prazo**, informe cinco dias úteis e a justificativa `Prorrogação fictícia para a demonstração`. O novo prazo parte do limite vigente. A tabela mostra as versões **Vigente** e **Anterior**.
+4. **Solicitar informação e registrar resposta · 2 minutos.** Na demanda recém-criada, vá a **Solicitações e respostas** e abra **Nova solicitação de informação**. Preencha assunto, conteúdo, destinatário fictício e data de envio. Defina o retorno para amanhã para mostrar o aviso de prazo na lista de pendentes. Abra a solicitação e registre uma resposta de tipo **Outra**, com assunto, resumo e data de hoje. A condição passa a **Respondida / concluída**. Para mostrar um exemplo com anexo já carregado, abra a solicitação da DMD-0005.
+5. **Registrar assinatura em ferramenta externa · 2 minutos.** Abra a DMD-0006, **Revisão documental aguardando assinatura**, e mostre na aba **Fluxo jurídico** o encaminhamento à Procuradoria, a manifestação, o encaminhamento à Reitoria e o registro **Aguardando**. Abra **Registrar etapa do fluxo jurídico** e escolha **Situação da assinatura**. Use a data de hoje, participante `Reitoria de demonstração`, observação fictícia e **Assinada externamente**. A demanda volta à Assessoria e a linha do tempo conserva o registro anterior. Mostre o aviso de registro manual. O encerramento é uma ação da Assessoria.
+6. **Pesquisar pareceres · 1 minuto.** No **Banco de pareceres**, pesquise `orientação`, selecione o tipo **Orientação administrativa** e abra **Orientação sobre organização documental**. Mostre o TXT e o vínculo com DMD-0004, já concluída. Para cadastrar um novo parecer, escolha uma demanda, informe assunto, tipo de processo, palavras-chave, autor e resumo fictícios. Use o detalhe para anexar o documento. RS31 fica como evolução futura.
+7. **Auditoria e encerramento · 1 a 2 minutos.** Na demanda criada durante o ensaio, abra **Histórico** e veja autor, data/hora e operações registradas. Na **Visão geral**, use **Alterar situação / concluir / arquivar** e selecione **Concluída** com justificativa e confirmação. Localize a demanda concluída na lista, depois arquive-a com justificativa e confira que o dossiê permanece consultável. Volte ao Painel para observar os indicadores atualizados.
+
+As [evidências de desktop e mobile](VALIDACAO_EXECUTADA.md#evidências) mostram os registros disponíveis após a carga inicial.

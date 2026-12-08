@@ -1,5 +1,29 @@
 # Guia rápido de uso — construir o protótipo com uma única solicitação
 
+## Executar a demonstração local
+
+Use Node.js 22.16 ou superior compatível e execute os comandos na raiz do projeto.
+
+No PowerShell
+
+```powershell
+npm.cmd ci --include=optional
+npm.cmd run db:migrate
+npm.cmd run db:seed
+npm.cmd run dev
+```
+
+No bash
+
+```bash
+npm ci --include=optional
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
+
+Abra [a demonstração](http://127.0.0.1:3000). Para personalizar a configuração local, copie `.env.example` para `.env` caso ainda não exista. Para refazer a carga de demonstração, encerre o servidor e execute `npm.cmd run db:reset` no PowerShell ou `npm run db:reset` no bash. O reset descarta o banco e os anexos configurados dentro de `storage/` e carrega os dados fictícios novamente.
+
 ## Objetivo
 
 Entregar à IA de programação contexto suficiente para construir o protótipo do Sistema de Gestão de Demandas Jurídicas sem depender de vários prompts de refinamento.
@@ -17,7 +41,7 @@ Entregar à IA de programação contexto suficiente para construir o protótipo 
 
 - aplicação web com navegação em português brasileiro;
 - persistência local de dados e anexos fictícios;
-- Dashboard, Demandas, Solicitações, Fluxo Jurídico, Pareceres, Compras/Licitações e Histórico;
+- Dashboard, Demandas, Solicitações, Fluxo Jurídico, Pareceres e Histórico;
 - fluxos principais funcionais;
 - dados sintéticos para demonstração;
 - instruções de execução;

@@ -2,6 +2,8 @@
 
 > Fonte primária: `referencias/Documento_Base_SGDJ_AV3.docx`, seções 7.2 a 7.6. Os textos abaixo foram extraídos das tabelas da documentação revisada. Quando houver dúvida, consulte o DOCX original.
 
+> Na demonstração atual, o módulo de compras e licitações (RS37–RS39 no documento-base) está fora do protótipo. O catálogo preserva os requisitos acadêmicos.
+
 ## 1. Requisitos de usuário (RU)
 
 | ID | Descrição |

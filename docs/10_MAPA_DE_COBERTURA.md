@@ -12,7 +12,7 @@ Este mapa ajuda a IA a evitar implementar apenas a tela inicial. Deve ser atuali
 | Pareceres | RS27–RS30 | Cadastro, vínculo com demanda/documentos, busca e consulta |
 | Similaridade de pareceres | RS31 | Fora do protótipo; apresentar como evolução futura, sem simular busca |
 | Fluxo institucional | RS32–RS36 | Encaminhamentos, manifestações, assinatura e histórico |
-| Compras/licitações | RS37–RS39 | Processo, itens, requisitos, propostas, elegibilidade e ordenação |
+| Compras e licitações | RS37–RS39 | Fora do protótipo |
 | Histórico/auditoria | RS40 | Registro automático das ações relevantes |
 | Dashboard | RS41 | Contadores e distribuição calculados a partir dos dados persistidos |
 
@@ -28,7 +28,7 @@ Este mapa ajuda a IA a evitar implementar apenas a tela inicial. Deve ser atuali
 - `RD04–RD05`: vínculos entre demanda, documentos, solicitações e respostas.
 - `RD06`: sequência institucional registrada manualmente.
 - `RD07`: demandas concluídas disponíveis para histórico.
-- `RD08–RD09`: somente propostas elegíveis ordenadas por preço; destacar três menores quando aplicável.
+- `RD08–RD09`: fora do protótipo junto com o módulo de compras e licitações.
 
 ## Interfaces externas
 

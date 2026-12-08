@@ -122,68 +122,6 @@ CREATE TABLE "Event" (
     CONSTRAINT "Event_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
--- CreateTable
-CREATE TABLE "Purchase" (
-    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    "demandId" INTEGER NOT NULL,
-    "reference" TEXT NOT NULL,
-    "description" TEXT NOT NULL,
-    "highlightThree" BOOLEAN NOT NULL DEFAULT false,
-    CONSTRAINT "Purchase_demandId_fkey" FOREIGN KEY ("demandId") REFERENCES "Demand" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
-);
-
--- CreateTable
-CREATE TABLE "PurchaseItem" (
-    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    "purchaseId" INTEGER NOT NULL,
-    "description" TEXT NOT NULL,
-    "quantity" REAL NOT NULL,
-    "unit" TEXT NOT NULL,
-    "specification" TEXT NOT NULL,
-    CONSTRAINT "PurchaseItem_purchaseId_fkey" FOREIGN KEY ("purchaseId") REFERENCES "Purchase" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
-);
-
--- CreateTable
-CREATE TABLE "Requirement" (
-    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    "purchaseId" INTEGER NOT NULL,
-    "description" TEXT NOT NULL,
-    "required" BOOLEAN NOT NULL DEFAULT true,
-    CONSTRAINT "Requirement_purchaseId_fkey" FOREIGN KEY ("purchaseId") REFERENCES "Purchase" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
-);
-
--- CreateTable
-CREATE TABLE "Supplier" (
-    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    "name" TEXT NOT NULL,
-    "contact" TEXT NOT NULL
-);
-
--- CreateTable
-CREATE TABLE "Proposal" (
-    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    "purchaseId" INTEGER NOT NULL,
-    "supplierId" INTEGER NOT NULL,
-    "priceCents" INTEGER NOT NULL,
-    "receivedOn" TEXT NOT NULL,
-    "notes" TEXT NOT NULL,
-    CONSTRAINT "Proposal_purchaseId_fkey" FOREIGN KEY ("purchaseId") REFERENCES "Purchase" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
-    CONSTRAINT "Proposal_supplierId_fkey" FOREIGN KEY ("supplierId") REFERENCES "Supplier" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
-);
-
--- CreateTable
-CREATE TABLE "Evaluation" (
-    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    "purchaseId" INTEGER NOT NULL,
-    "proposalId" INTEGER NOT NULL,
-    "requirementId" INTEGER NOT NULL,
-    "met" BOOLEAN NOT NULL,
-    "notes" TEXT NOT NULL,
-    "author" TEXT NOT NULL,
-    CONSTRAINT "Evaluation_proposalId_purchaseId_fkey" FOREIGN KEY ("proposalId", "purchaseId") REFERENCES "Proposal" ("id", "purchaseId") ON DELETE RESTRICT ON UPDATE CASCADE,
-    CONSTRAINT "Evaluation_requirementId_purchaseId_fkey" FOREIGN KEY ("requirementId", "purchaseId") REFERENCES "Requirement" ("id", "purchaseId") ON DELETE RESTRICT ON UPDATE CASCADE
-);
-
 -- CreateIndex
 CREATE UNIQUE INDEX "Demand_code_key" ON "Demand"("code");
 
@@ -208,19 +146,7 @@ CREATE UNIQUE INDEX "Document_storedName_key" ON "Document"("storedName");
 -- CreateIndex
 CREATE INDEX "Event_demandId_createdAt_idx" ON "Event"("demandId", "createdAt");
 
--- CreateIndex
-CREATE UNIQUE INDEX "Purchase_demandId_key" ON "Purchase"("demandId");
-
--- CreateIndex
-CREATE UNIQUE INDEX "Requirement_id_purchaseId_key" ON "Requirement"("id", "purchaseId");
-
--- CreateIndex
-CREATE UNIQUE INDEX "Proposal_id_purchaseId_key" ON "Proposal"("id", "purchaseId");
-
--- CreateIndex
-CREATE UNIQUE INDEX "Evaluation_proposalId_requirementId_key" ON "Evaluation"("proposalId", "requirementId");
-
--- RS40/RNF03: auditoria e versões de prazo são append-only também no banco.
+-- RS40/RNF03: auditoria e versões de prazo são protegidas contra edição e exclusão no banco.
 CREATE TRIGGER event_no_update BEFORE UPDATE ON "Event" BEGIN SELECT RAISE(ABORT, 'Historico imutavel'); END;
 CREATE TRIGGER event_no_delete BEFORE DELETE ON "Event" BEGIN SELECT RAISE(ABORT, 'Historico imutavel'); END;
 CREATE TRIGGER deadline_no_update BEFORE UPDATE ON "Deadline" BEGIN SELECT RAISE(ABORT, 'Prazo versionado imutavel'); END;

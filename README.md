@@ -8,23 +8,29 @@ Pré-requisitos: Node.js 22.16 ou superior compatível, npm e navegador moderno.
 
 Na raiz do projeto:
 
+Windows (PowerShell):
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+npm.cmd ci --include=optional
+npm.cmd run db:migrate
+npm.cmd run db:seed
+npm.cmd run dev
+```
+
+Linux/macOS (bash):
+
 ```bash
-cp .env.example .env
-npm install
+test -f .env || cp .env.example .env
+npm ci --include=optional
 npm run db:migrate
 npm run db:seed
 npm run dev
 ```
 
-Abrir **http://127.0.0.1:3000**. Preserve `.env` se já existir. Não são necessárias credenciais institucionais.
+Abrir **http://127.0.0.1:3000**. Preserve `.env` se já existir (sem `.env`, o padrão `file:../storage/sgdj.db` é usado). Não são necessárias credenciais institucionais.
 
-Neste ambiente Node/npm foram preparados temporariamente em `/tmp`, pois não estavam instalados. Na sessão atual, antes dos comandos npm, use:
-
-```bash
-export PATH="/tmp/node-v22.16.0-linux-x64/bin:$PATH"
-```
-
-O runtime temporário pode desaparecer após reiniciar o computador. Instale Node.js para uso permanente. As dependências já instaladas estão em `node_modules/`.
+Para reensaiar a demonstração do zero, encerre o servidor e execute `npm.cmd run db:reset` no PowerShell ou `npm run db:reset` no bash. O comando descarta o banco e os anexos configurados, reaplica as migrações e carrega os dados sintéticos. O banco e o diretório de anexos precisam estar em caminhos distintos dentro de `storage/`.
 
 Para executar a versão compilada:
 
@@ -42,7 +48,6 @@ npm start
 - Solicitações para contatos fictícios, resposta vinculada à origem e atualização da pendência.
 - Fluxo manual Procuradoria → manifestação → Reitoria → assinatura externa.
 - Parecer como resposta do tipo PARECER, com assunto, palavras-chave, tipo e documentos.
-- Compras com itens, requisitos, fornecedores, propostas, avaliação manual e classificação das elegíveis por preço. Destaque das três menores configurável.
 - Histórico somente leitura com filtros por evento, data e autor.
 
 ## Configuração e persistência
@@ -56,13 +61,26 @@ npm start
 | `MAX_UPLOAD_MB` | `10` | Limite provisório por arquivo |
 | `UPLOAD_EXTENSIONS` | `pdf,txt,png,jpg,jpeg,docx,xlsx` | Extensões provisórias |
 
-`db:migrate` prepara o arquivo SQLite sem truncá-lo e aplica migrações versionadas. Depois de preparado o arquivo, `npx prisma migrate deploy` também aplica essas migrações.
+`db:migrate`, `db:seed` e `db:reset` aceitam `.env` opcional. Variáveis já definidas no terminal têm prioridade. `db:migrate` prepara o arquivo SQLite sem truncá-lo e aplica migrações versionadas. Depois de preparado o arquivo, `npx prisma migrate deploy` também aplica essas migrações.
 
-Seed transacional e idempotente: oito demandas em diferentes estados, duas solicitações, três pareceres, oito documentos sintéticos e um processo com quatro propostas, três elegíveis. Datas próximas/atrasadas são relativas à **primeira carga**. Reexecutar preserva registros. Para nova carga relativa, configure outro banco e outro diretório de uploads sem remover o banco anterior.
+Seed transacional e idempotente: oito demandas em diferentes estados, duas solicitações, três pareceres e oito documentos sintéticos. Datas próximas/atrasadas são relativas à **primeira carga**. Reexecutar preserva registros. Para nova carga relativa, configure outro banco e outro diretório de uploads sem remover o banco anterior.
 
-Banco, uploads, `.env`, caches e relatórios temporários não são versionados. Não apagar `storage/` para reiniciar uma demonstração sem preservar seus registros. Mudanças de calendário não reescrevem prazos anteriores.
+Banco, uploads, `.env`, caches e relatórios temporários não são versionados. Para reiniciar a demonstração use `npm run db:reset` (descarta os registros locais). Mudanças de calendário não reescrevem prazos anteriores.
 
 ## Validação
+
+PowerShell
+
+```powershell
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd test
+npm.cmd run build
+npx.cmd playwright install chromium
+npm.cmd run test:e2e
+```
+
+Bash
 
 ```bash
 npm run lint
@@ -75,15 +93,13 @@ npm run test:e2e
 
 Vitest usa SQLite e uploads temporários. Playwright inicia a versão compilada na porta **3100**, com outro banco/diretório temporários. Não modifica a demonstração da porta 3000. Execute `build` antes do E2E e mantenha 3100 livre.
 
-Neste ambiente o navegador está em `/tmp/sgdj-browsers`. Para reutilizá-lo:
+Playwright grava capturas de falha e evidências do E2E em `test-results/` (não versionado). Instale o navegador uma vez com `npx playwright install chromium`.
 
-```bash
-PLAYWRIGHT_BROWSERS_PATH=/tmp/sgdj-browsers npm run test:e2e
-```
+No Windows, para usar o Microsoft Edge já instalado, defina `$env:SGDJ_BROWSER_CHANNEL = 'msedge'` antes de rodar `npm.cmd run test:e2e`.
 
-O sandbox do agente restringe subprocessos/sockets. Build, migração e testes de navegador foram executados com permissão de execução local correspondente. Em instalação comum os comandos não exigem acesso administrativo. `.npmrc` contorna uma falha do resolvedor de peers do npm 10; o lockfile fixa as versões verificadas.
+Em instalação comum os comandos não exigem acesso administrativo. O lockfile fixa as versões verificadas. A opção `--include=optional` instala o binário nativo do Rolldown correspondente à plataforma.
 
-Com o servidor aberto, `npm run evidencias` gera novamente as oito capturas com os registros da demonstração. Neste ambiente, use `PLAYWRIGHT_BROWSERS_PATH=/tmp/sgdj-browsers npm run evidencias`.
+Com o servidor aberto, `npm run evidencias` gera novamente as oito capturas em `docs/evidencias/` com os registros da demonstração.
 
 ## Estrutura e entrega
 
@@ -91,7 +107,7 @@ Com o servidor aberto, `npm run evidencias` gera novamente as oito capturas com 
 | --- | --- |
 | `app/` | Rotas Next.js, APIs, layout e estilos |
 | `components/` | Interface e formulários por módulo |
-| `lib/domain.ts` | Datas, alertas, elegibilidade e ranking |
+| `lib/domain.ts` | Datas, alertas e etapas |
 | `lib/validation.ts` | Schemas cliente/servidor |
 | `lib/services.ts` | Regras e transações com auditoria |
 | `lib/files.ts` | Upload e recuperação por ID |
@@ -105,4 +121,4 @@ Com o servidor aberto, `npm run evidencias` gera novamente as oito capturas com 
 - [Decisões e divergências](docs/DECISOES_TECNICAS.md)
 - [Limitações](docs/LIMITACOES_DO_PROTOTIPO.md)
 
-Integrações de e-mail, SIGAA e assinatura são manuais; RS31 é futuro. Sem autenticação institucional, decisão jurídica ou escolha automática de vencedor. Não homologado para uso real. Referências acadêmicas originais foram preservadas.
+Integrações de e-mail, SIGAA e assinatura são manuais. RS31 está previsto para uma versão futura. Sem autenticação institucional ou decisão jurídica. Não homologado para uso real. Referências acadêmicas originais foram preservadas.

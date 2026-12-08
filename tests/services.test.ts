@@ -1,10 +1,13 @@
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { unlink, rm, writeFile } from "node:fs/promises";
+import { readdir, unlink, rm, writeFile } from "node:fs/promises";
+import { POST as postAction } from "../app/api/acoes/route";
+import { POST as postDocument } from "../app/api/documentos/route";
+import { config } from "../lib/config";
 import { db } from "../lib/db";
-import { execute, getData } from "../lib/services";
+import { audit, execute, getData } from "../lib/services";
 import { getDocument, saveDocument } from "../lib/files";
-import { rankProposals, today } from "../lib/domain";
+import { today } from "../lib/domain";
 import { seed } from "../prisma/seed";
 let demandId: number;
 let contactId: number;
@@ -16,7 +19,14 @@ const basic = {
   receivedOn: today(),
   processType: "Teste",
 };
-const createdFiles: string[] = [];
+function documentForm(id: number) {
+  const form = new FormData();
+  form.set("demandId", String(id));
+  form.set("type", "Documento de teste");
+  form.set("file", new File(["Texto totalmente fictício"], "teste.txt"));
+  return form;
+}
+
 beforeAll(async () => {
   await writeFile(process.env.DATABASE_URL!.slice(5), "", { flag: "wx" });
   execFileSync(
@@ -24,27 +34,128 @@ beforeAll(async () => {
     ["node_modules/prisma/build/index.js", "migrate", "deploy"],
     { env: process.env, stdio: "pipe" },
   );
-  await seed();
-  contactId = (await db.contact.findFirstOrThrow()).id;
-  const result = await execute("demand", {
-    ...basic,
-    contactId,
-    days: 2,
-    unit: "CORRIDOS",
-  });
-  demandId = (result as { demandId: number }).demandId;
 });
 afterAll(async () => {
   await db.$disconnect();
-  await Promise.all(
-    createdFiles.map((name) => unlink(`${process.env.UPLOAD_DIR}/${name}`)),
-  );
   await rm(process.env.UPLOAD_DIR!, { recursive: true, force: true });
   const file = process.env.DATABASE_URL!.slice(5);
   await unlink(file).catch(() => {});
   await unlink(file + "-journal").catch(() => {});
 });
+it("auditoria e upload registram o usuário padrão em banco migrado sem seed", async () => {
+  const record = await db.demand.create({
+    data: {
+      ...basic,
+      code: "TESTE-SEM-SEED",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+  });
+  expect(await db.user.count()).toBe(0);
+  const rollback = new Error(
+    "Preserva o banco sem usuário para testar o upload",
+  );
+  await expect(
+    db.$transaction(async (tx) => {
+      const event = await audit(
+        tx,
+        record.id,
+        "Teste",
+        "Demanda",
+        record.id,
+        "",
+      );
+      expect(event.userId).toBe(config.userId);
+      expect(await tx.user.count()).toBe(1);
+      throw rollback;
+    }),
+  ).rejects.toThrow(rollback);
+  expect(await db.user.count()).toBe(0);
+
+  const { documentId } = await saveDocument(documentForm(record.id));
+  const document = await db.document.findUniqueOrThrow({
+    where: { id: documentId },
+    include: { user: true },
+  });
+  expect(document.user).toEqual({ id: config.userId, name: config.userName });
+  expect(await db.user.count()).toBe(1);
+  expect(
+    await db.event.count({
+      where: {
+        demandId: record.id,
+        action: "Documento anexado",
+        userId: config.userId,
+      },
+    }),
+  ).toBe(1);
+});
+
+describe("Rotas de mutação", () => {
+  const server = "http://localhost:3000";
+  const headers = {
+    host: "localhost:3000",
+    "content-type": "application/json",
+  };
+
+  it.each(["{", "null", "[]", '"ação"'])(
+    "devolve 400 para corpo inválido: %s",
+    async (body) => {
+      const response = await postAction(
+        new Request(`${server}/api/acoes`, {
+          method: "POST",
+          headers: { ...headers, origin: server },
+          body,
+        }),
+      );
+      expect(response.status).toBe(400);
+      expect(await response.json()).toHaveProperty("error");
+    },
+  );
+
+  it.each(["null", "origem inválida", "http://outro.example.test"])(
+    "devolve 403 para origem proibida em ambas as rotas: %s",
+    async (origin) => {
+      for (const [path, post] of [
+        ["/api/acoes", postAction],
+        ["/api/documentos", postDocument],
+      ] as const) {
+        const response = await post(
+          new Request(server + path, {
+            method: "POST",
+            headers: { ...headers, origin },
+            body: "null",
+          }),
+        );
+        expect(response.status).toBe(403);
+      }
+    },
+  );
+
+  it("devolve 400 para corpo sem formulário na rota de upload", async () => {
+    const response = await postDocument(
+      new Request(`${server}/api/documentos`, {
+        method: "POST",
+        headers,
+        body: "null",
+      }),
+    );
+    expect(response.status).toBe(400);
+  });
+});
+
 describe("Serviços com SQLite real e migração", () => {
+  beforeAll(async () => {
+    await seed();
+    contactId = (await db.contact.findFirstOrThrow()).id;
+    const result = await execute("demand", {
+      ...basic,
+      contactId,
+      days: 2,
+      unit: "CORRIDOS",
+    });
+    demandId = (result as { demandId: number }).demandId;
+  });
+
   it("seed idempotente e dados relativos à data atual", async () => {
     const before = await db.demand.count();
     await seed();
@@ -52,11 +163,16 @@ describe("Serviços com SQLite real e migração", () => {
     const data = await getData();
     expect(data.metrics.overdue).toBeGreaterThan(0);
     expect(data.metrics.near).toBeGreaterThan(0);
-    const purchase = data.demands.find((d) => d.purchase)!.purchase!;
-    expect(purchase.proposals).toHaveLength(4);
-    expect(
-      rankProposals(purchase.requirements, purchase.proposals),
-    ).toHaveLength(3);
+    const seededFlow = data.demands.find(
+      (demand) => demand.subject === "Revisão documental aguardando assinatura",
+    );
+    expect(seededFlow?.status).toBe("REITORIA_AGUARDANDO_ASSINATURA");
+    expect(seededFlow?.flows.map(({ signature }) => signature)).toEqual([
+      null,
+      null,
+      null,
+      "AGUARDANDO",
+    ]);
   });
   it("T01/T02/T04: valida, gera códigos únicos e persiste edição com auditoria", async () => {
     await expect(
@@ -157,20 +273,11 @@ describe("Serviços com SQLite real e migração", () => {
     await expect(execute("response", raw)).rejects.toThrow(/pendente/);
   });
   it("T07/N06: upload e recuperação, rejeição de formato e vínculo incorreto", async () => {
-    const form = new FormData();
-    form.set("demandId", String(demandId));
-    form.set("type", "Documento de teste");
-    form.set(
-      "file",
-      new File(["Texto totalmente fictício"], "teste.txt", {
-        type: "text/plain",
-      }),
-    );
+    const form = documentForm(demandId);
     const result = await saveDocument(form);
     const stored = await getDocument(result.documentId);
     expect(stored?.bytes.toString()).toBe("Texto totalmente fictício");
     expect(stored?.doc.demandId).toBe(demandId);
-    createdFiles.push(stored!.doc.storedName);
     form.set(
       "file",
       new File(["conteúdo falso"], "teste.pdf", { type: "application/pdf" }),
@@ -190,22 +297,56 @@ describe("Serviços com SQLite real e migração", () => {
       occurredOn: today(),
       destination: "Participante fictício",
       notes: "Etapa manual de teste",
-      signature: "AGUARDANDO",
     };
     await expect(
       execute("flow", { ...raw, stage: "REITORIA" }),
     ).rejects.toThrow(/sequência/);
-    for (const stage of [
-      "PROCURADORIA",
-      "MANIFESTACAO",
-      "REITORIA",
-      "ASSINATURA",
-    ])
-      await execute("flow", { ...raw, stage, signature: "ASSINADA" });
-    expect(await db.flow.count({ where: { demandId } })).toBe(4);
+    const steps = [
+      ["PROCURADORIA", "ASSINADA", "PROCURADORIA_AGUARDANDO_RESPOSTA"],
+      ["MANIFESTACAO", undefined, "ASSESSORIA"],
+      ["REITORIA", undefined, "REITORIA_AGUARDANDO_ASSINATURA"],
+      ["ASSINATURA", "AGUARDANDO", "REITORIA_AGUARDANDO_ASSINATURA"],
+      ["ASSINATURA", "DEVOLVIDA", "ASSESSORIA"],
+      ["REITORIA", undefined, "REITORIA_AGUARDANDO_ASSINATURA"],
+      ["ASSINATURA", "ASSINADA", "ASSESSORIA"],
+    ] as const;
+    for (const [stage, signature, status] of steps) {
+      await execute("flow", { ...raw, stage, signature });
+      const current = await db.demand.findUniqueOrThrow({
+        where: { id: demandId },
+      });
+      expect(current.status).toBe(status);
+    }
+    const flows = await db.flow.findMany({
+      where: { demandId },
+      orderBy: { id: "asc" },
+    });
+    expect(flows.map(({ signature }) => signature)).toEqual([
+      null,
+      null,
+      null,
+      "AGUARDANDO",
+      "DEVOLVIDA",
+      null,
+      "ASSINADA",
+    ]);
     expect(
-      (await db.demand.findUniqueOrThrow({ where: { id: demandId } })).status,
-    ).toBe("REITORIA_AGUARDANDO_ASSINATURA");
+      await db.event.count({
+        where: { demandId, action: "Fluxo jurídico registrado" },
+      }),
+    ).toBe(steps.length);
+    const events = await db.event.findMany({
+      where: { demandId, action: "Status alterado" },
+      orderBy: { id: "asc" },
+    });
+    expect(events.map(({ details }) => JSON.parse(details).novo)).toEqual(
+      steps
+        .filter(([, signature]) => signature !== "AGUARDANDO")
+        .map(([, , status]) => status),
+    );
+    await expect(
+      execute("flow", { ...raw, stage: "REITORIA" }),
+    ).rejects.toThrow(/sequência/);
   });
   it("T16/T17: parecer é resposta pesquisável sem conteúdo duplicado", async () => {
     await execute("opinion", {
@@ -223,59 +364,6 @@ describe("Serviços com SQLite real e migração", () => {
         (r) => r.type === "PARECER" && r.keywords.includes("sintético"),
       );
     expect(records).toHaveLength(1);
-  });
-  it("T18/T19/T20: cadastro, avaliação e classificação refletem critérios novos", async () => {
-    const result = (await execute("purchase", {
-      demandId,
-      reference: "TESTE-001",
-      description: "Processo sintético",
-      highlightThree: true,
-    })) as { purchaseId: number };
-    const purchaseId = result.purchaseId;
-    await execute("item", {
-      purchaseId,
-      description: "Item sintético",
-      quantity: 2,
-      unit: "unidades",
-      specification: "Especificação fictícia",
-    });
-    await execute("requirement", {
-      purchaseId,
-      description: "Garantia fictícia",
-      required: true,
-    });
-    await execute("proposal", {
-      purchaseId,
-      supplier: "Fornecedor de teste",
-      price: 100,
-      receivedOn: today(),
-    });
-    let p = (await getData()).demands.find((d) => d.id === demandId)!.purchase!;
-    expect(rankProposals(p.requirements, p.proposals)).toHaveLength(0);
-    await execute("evaluation", {
-      proposalId: p.proposals[0].id,
-      requirementId: p.requirements[0].id,
-      met: true,
-    });
-    p = (await getData()).demands.find((d) => d.id === demandId)!.purchase!;
-    expect(rankProposals(p.requirements, p.proposals)).toHaveLength(1);
-    await execute("requirement", {
-      purchaseId,
-      description: "Novo critério obrigatório",
-      required: true,
-    });
-    p = (await getData()).demands.find((d) => d.id === demandId)!.purchase!;
-    expect(rankProposals(p.requirements, p.proposals)).toHaveLength(0);
-    const foreign = await db.requirement.findFirstOrThrow({
-      where: { purchaseId: { not: purchaseId } },
-    });
-    await expect(
-      execute("evaluation", {
-        proposalId: p.proposals[0].id,
-        requirementId: foreign.id,
-        met: true,
-      }),
-    ).rejects.toThrow(/mesmo processo/);
   });
   it("T05/T06/T21/T22: encerramento preserva dossiê e métricas vêm do banco", async () => {
     await execute("status", {
@@ -308,4 +396,39 @@ describe("Serviços com SQLite real e migração", () => {
       await db.demand.findUnique({ where: { id: demandId } }),
     ).not.toBeNull();
   });
+  it.each(["CANCELADA", "ARQUIVADA"])(
+    "impede anexos e pareceres em demanda %s",
+    async (status) => {
+      const { demandId: id } = (await execute("demand", basic)) as {
+        demandId: number;
+      };
+      await execute("status", {
+        demandId: id,
+        status,
+        reason: "Encerramento de teste",
+      });
+      const filesBefore = await readdir(config.uploadDir);
+      const eventsBefore = await db.event.count({ where: { demandId: id } });
+      await expect(saveDocument(documentForm(id))).rejects.toThrow(
+        /apenas consulta/,
+      );
+      await expect(
+        execute("opinion", {
+          demandId: id,
+          subject: "Parecer de teste",
+          sender: "Autor fictício",
+          content: "Resumo de demonstração",
+          receivedOn: today(),
+          keywords: "teste, bloqueio",
+          processType: "Teste",
+        }),
+      ).rejects.toThrow(/apenas consulta/);
+      expect(await readdir(config.uploadDir)).toEqual(filesBefore);
+      expect(await db.response.count({ where: { demandId: id } })).toBe(0);
+      expect(await db.document.count({ where: { demandId: id } })).toBe(0);
+      expect(await db.event.count({ where: { demandId: id } })).toBe(
+        eventsBefore,
+      );
+    },
+  );
 });

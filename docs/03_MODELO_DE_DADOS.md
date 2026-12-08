@@ -4,7 +4,7 @@
 
 O arquivo `referencias/Diagrama_Classes_Rascunho.png` é o diagrama preliminar enviado pela equipe. Ele apresenta `Pessoa`, `User`, `Pedido`, `Solicitação`, `Resposta`, `Demanda`, `Documento`, `Alteração` e enumerações. A própria documentação acadêmica lista correções pendentes (associações, tipos, multiplicidades, prazos, pareceres e compras/licitações).
 
-O modelo deste documento é uma **proposta de implementação para o protótipo**, não uma afirmação de que o diagrama de classes foi formalmente aprovado. A implementação deve manter o domínio simples e cobrir os requisitos RS01–RS41.
+O modelo deste documento é uma **proposta de implementação para o protótipo**, não uma afirmação de que o diagrama de classes foi formalmente aprovado. A implementação segue o recorte registrado no [mapa de cobertura](10_MAPA_DE_COBERTURA.md).
 
 ## 2. Entidades recomendadas
 
@@ -60,7 +60,7 @@ Representa auditoria append-only.
 
 Campos: `id`, `demandaId`, `usuarioId`, `entidadeTipo`, `entidadeId`, `acao`, `descricao`, `campo` opcional, `valorAnterior` opcional, `valorNovo` opcional, `motivo` opcional, `ocorridoEm`.
 
-A mesma entidade deve registrar atividades relacionadas a Solicitação, Resposta, Documento, Prazo, Parecer e ProcessoCompra, sempre mantendo referência à demanda principal.
+A mesma entidade deve registrar atividades relacionadas a Solicitação, Resposta, Documento, Prazo, Parecer e Fluxo Jurídico, sempre mantendo referência à demanda principal.
 
 ### HistoricoPrazo
 Registra prazo inicial e prorrogações sem sobrescrever versões anteriores.
@@ -68,34 +68,6 @@ Registra prazo inicial e prorrogações sem sobrescrever versões anteriores.
 Campos: `id`, `demandaId`, `prazoEmDias`, `unidade` (`CORRIDOS` ou `UTEIS`), `dataBase`, `dataLimite`, `motivo` opcional, `criadoEm`, `criadoPorUsuarioId`, `substituiPrazoId` opcional.
 
 A data limite deve ser calculada conforme RD01/RD02. Feriados devem vir de uma configuração local, inicialmente sem presumir um calendário institucional específico.
-
-### ProcessoCompra
-Representa o detalhamento de compra/licitação associado a uma Demanda.
-
-Campos: `id`, `demandaId`, `numeroProcesso` opcional, `descricao`, `exigeDestaqueTresMenores` boolean configurável, `createdAt`.
-
-### ItemCompra
-Representa produto ou serviço, quantidade e especificação.
-
-Campos: `id`, `processoCompraId`, `descricao`, `quantidade`, `unidadeMedida` opcional, `especificacao`.
-
-### RequisitoEdital
-Representa requisito obrigatório usado na verificação das propostas.
-
-Campos: `id`, `processoCompraId`, `descricao`, `obrigatorio` boolean.
-
-### Fornecedor
-Representa empresa/fornecedor que apresentou proposta.
-
-Campos: `id`, `nome`, `identificador` opcional (CNPJ fictício somente em seed; não usar dados reais), `contato` opcional.
-
-### Proposta
-Representa uma proposta recebida.
-
-Campos: `id`, `processoCompraId`, `fornecedorId`, `valorTotal`, `dataRecebimento`, `observacoes`, `elegivel` calculado a partir da avaliação dos requisitos.
-
-### AvaliacaoRequisitoProposta
-Relaciona proposta e requisito do edital, com `atendido`, `observacao` e `avaliadoPorUsuarioId`. Todas as condições obrigatórias devem estar atendidas para uma proposta ser elegível.
 
 ## 3. Relacionamentos e multiplicidades conceituais
 
@@ -108,9 +80,6 @@ Relaciona proposta e requisito do edital, com `atendido`, `observacao` e `avalia
 - Uma `SolicitacaoInformacao` pertence a uma `Demanda` e possui zero ou uma resposta principal na versão inicial. Se o repositório já suportar respostas múltiplas, manter isso sem perder a rastreabilidade.
 - Uma `Resposta` pode referenciar uma `SolicitacaoInformacao` (quando for resposta de uma solicitação) e deve referenciar uma `Demanda`.
 - `Documento` pertence a uma demanda e pode ser associado a um registro específico (solicitação/resposta) sem duplicar o arquivo físico.
-- Uma `Demanda` pode possuir zero ou um `ProcessoCompra`.
-- Um `ProcessoCompra` possui um ou muitos `ItemCompra`, zero ou muitos `RequisitoEdital` e zero ou muitas `Proposta`.
-- Uma `Proposta` pertence a um `Fornecedor` e a um `ProcessoCompra`; possui avaliações por requisito.
 - `Usuario` é o operador do protótipo; `Pessoa` representa contatos. Não criar login para cada Pessoa.
 
 ## 4. Enumerações
@@ -143,10 +112,8 @@ A condição de atraso é derivada do prazo e exibida como alerta independente d
 4. Uma demanda concluída/arquivada continua consultável.
 5. Prorrogar um prazo cria novo registro e preserva o anterior.
 6. Histórico não pode ser alterado silenciosamente.
-7. Proposta não elegível não participa da ordenação por preço.
-8. A elegibilidade decorre dos critérios obrigatórios registrados, nunca de inferência de IA.
-9. Integrações externas não são simuladas como conectadas.
-10. Dados de demonstração devem ser fictícios.
+7. Integrações externas não são simuladas como conectadas.
+8. Dados de demonstração devem ser fictícios.
 
 ## 6. Correções expressas do desenho preliminar
 
@@ -160,4 +127,3 @@ A condição de atraso é derivada do prazo e exibida como alerta independente d
 - Acrescentar estados de conclusão/arquivamento de demanda para atender RS05.
 - Adicionar multiplicidades e vínculos explícitos.
 - Representar histórico de prorrogações.
-- Representar propostas, fornecedores, critérios de edital e avaliações para RS37–RS39.

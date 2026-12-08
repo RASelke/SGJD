@@ -15,7 +15,7 @@ O sistema pretende centralizar esses registros e permitir a consulta do ciclo de
 
 ## 3. Objetivo do produto
 
-Oferecer à Assessoria Jurídica um ambiente único para cadastrar e acompanhar demandas, controlar origem/status/prazos, manter dossiês digitais, registrar solicitações de informação e respostas, acompanhar encaminhamentos institucionais, consultar pareceres, analisar propostas de compras/licitações e visualizar indicadores.
+Oferecer à Assessoria Jurídica um ambiente único para cadastrar e acompanhar demandas, controlar origem/status/prazos, manter dossiês digitais, registrar solicitações de informação e respostas, acompanhar encaminhamentos institucionais, consultar pareceres e visualizar indicadores.
 
 ## 4. Usuário principal e participantes
 
@@ -38,8 +38,7 @@ A documentação os apresenta como participantes do processo, não necessariamen
 3. **Solicitações de informação:** cadastro vinculado à demanda, destinatário, setor/campus, datas, status e resposta relacionada.
 4. **Fluxo jurídico:** registro de encaminhamentos, manifestações e situação da assinatura entre Assessoria Jurídica, Procuradoria e Reitoria.
 5. **Banco de pareceres:** cadastro, consulta, pesquisa por assunto/palavras-chave/tipo de processo e acesso aos documentos associados.
-6. **Compras e licitações:** cadastro de dados do processo, itens, requisitos obrigatórios e propostas; verificação de elegibilidade e ordenação das propostas elegíveis por preço.
-7. **Histórico:** registro auditável das operações relevantes.
+6. **Histórico:** registro auditável das operações relevantes.
 
 ## 6. Escopo obrigatório para o protótipo
 
@@ -54,7 +53,6 @@ O protótipo deve representar os módulos descritos acima, ainda que com dados s
 - criar uma solicitação vinculada à demanda, identificar destinatário e registrar resposta;
 - registrar encaminhamentos e manifestações no fluxo jurídico;
 - cadastrar e pesquisar pareceres;
-- cadastrar uma demanda de compras/licitações, inserir critérios e propostas, verificar elegibilidade e ordenar as elegíveis;
 - visualizar o dashboard atualizado e o histórico.
 
 ## 7. Fora do escopo ou condicionado
@@ -64,7 +62,8 @@ O protótipo deve representar os módulos descritos acima, ainda que com dados s
 - Integração com ferramenta de assinatura eletrônica: depende da plataforma institucional e de mecanismo técnico.
 - Identificação automática de pareceres/respostas semelhantes (RS31): evolução futura, não implementar nesta versão.
 - Implantação em infraestrutura institucional, autenticação institucional real, backup operacional, disponibilidade e segurança de produção: não são objetivos do protótipo acadêmico.
-- Decisão jurídica, julgamento de mérito ou escolha automática de vencedor de compra/licitação: não fazem parte do sistema.
+- Decisão jurídica e julgamento de mérito.
+- Módulo de compras e licitações.
 
 Quando uma funcionalidade depender de integração externa, o protótipo deve permitir registrar manualmente os dados necessários e deve informar que a integração automática não está configurada. Não simular que conectou a sistemas reais.
 
@@ -74,4 +73,4 @@ A documentação acadêmica adota **protótipo descartável**. O código serve p
 
 ## 9. Critério geral de sucesso
 
-Uma pessoa da Assessoria Jurídica deve conseguir entender a navegação sem explicação técnica, registrar e localizar uma demanda, acompanhar seus registros relacionados e demonstrar pelo menos um fluxo de solicitação/resposta, um fluxo jurídico e uma análise de propostas. As informações devem permanecer coerentes entre telas e o histórico deve refletir as operações realizadas.
+Uma pessoa da Assessoria Jurídica deve conseguir entender a navegação sem explicação técnica, registrar e localizar uma demanda, acompanhar seus registros relacionados e demonstrar pelo menos um fluxo de solicitação/resposta e um fluxo jurídico. As informações devem permanecer coerentes entre telas e o histórico deve refletir as operações realizadas.
