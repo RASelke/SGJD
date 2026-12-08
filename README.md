@@ -115,10 +115,21 @@ Com o servidor aberto, `npm run evidencias` gera novamente as oito capturas em `
 | `tests/` | Regras, integração SQLite e navegador |
 
 - [Roteiro de demonstração de 8–12 minutos](docs/ROTEIRO_DE_DEMONSTRACAO.md)
-- [Rastreabilidade RS01–RS41](docs/IMPLEMENTACAO_RASTREABILIDADE.md)
+- [Documento consolidado de requisitos](referencias/Documentacao_Final_Completa.docx)
+- [Matriz RU × RS](referencias/Matriz_Requisitos_RU_RS.xlsx)
+- [Diagrama UML de classes](referencias/Diagrama_Classes_SGDJ.svg)
+- [Rastreabilidade da implementação](docs/IMPLEMENTACAO_RASTREABILIDADE.md)
 - [Validação executada](docs/VALIDACAO_EXECUTADA.md)
 - [Evidências visuais](docs/evidencias/)
 - [Decisões e divergências](docs/DECISOES_TECNICAS.md)
 - [Limitações](docs/LIMITACOES_DO_PROTOTIPO.md)
 
+<<<<<<< Updated upstream
 Integrações de e-mail, SIGAA e assinatura são manuais. RS31 está previsto para uma versão futura. Sem autenticação institucional ou decisão jurídica. Não homologado para uso real. Referências acadêmicas originais foram preservadas.
+=======
+<<<<<<< Updated upstream
+Integrações de e-mail, SIGAA e assinatura são manuais; RS31 é futuro. Sem autenticação institucional, decisão jurídica ou escolha automática de vencedor. Não homologado para uso real. Referências acadêmicas originais foram preservadas.
+=======
+Integrações de e-mail, SIGAA e assinatura são manuais. RS31 está previsto para uma versão futura. Sem autenticação institucional ou decisão jurídica. Não homologado para uso real.
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes

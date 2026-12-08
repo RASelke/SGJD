@@ -34,10 +34,19 @@ O protótipo deve ser demonstrável de ponta a ponta. Cada botão principal deve
 | T12 | Registrar resposta de solicitação | Resposta vinculada à solicitação; datas atualizadas; solicitação marcada concluída/respondida | RS20, RS24–RS25, RD05 |
 | T13 | Consultar solicitações pendentes | Lista mostra pendentes e permite abrir a demanda relacionada | RS25 |
 | T14 | Alertas de prazo | Demandas/solicitações próximas do vencimento e atrasadas são destacadas com rótulo textual | RS16, RS26 |
-| T15 | Registrar encaminhamento/manifestação/assinatura | Etapa e datas atualizadas e histórico registra cada ação | RS32–RS36, RS40, RD06 |
+| T15 | Registrar encaminhamento/manifestação/assinatura | Etapa e datas atualizadas e histórico registra cada ação. O vínculo com o arquivo assinado permanece pendente. | RS32–RS36, RS40, RD06 |
 | T16 | Cadastrar parecer | Parecer fica vinculado à demanda, com assunto, tipo de processo, palavras-chave e documento | RS27–RS28 |
 | T17 | Pesquisar parecer | Pesquisa por assunto, palavras-chave e tipo de processo retorna resultados e documentos | RS29–RS30 |
+<<<<<<< Updated upstream
 | T18–T20 | Compras e licitações | Fora do protótipo | RS37–RS39, RD08–RD09 |
+=======
+<<<<<<< Updated upstream
+| T18 | Cadastrar processo de compra/licitação | Processo, itens, especificações e critérios obrigatórios ficam associados à demanda | RS37, RD08 |
+| T19 | Avaliar propostas | Cada requisito é marcado; proposta só é elegível se todos os obrigatórios forem atendidos | RS38, RD08 |
+| T20 | Ordenar propostas | Apenas elegíveis entram na lista crescente de preço; as três menores são destacadas apenas quando aplicável | RS39, RD09 |
+=======
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
 | T21 | Visualizar Dashboard | Contadores e gráficos refletem os registros atuais, sem números fixos | RS41 |
 | T22 | Conferir histórico | Eventos aparecem em ordem temporal, com autor, ação, data/hora e detalhes | RS14, RS36, RS40, RNF04 |
 

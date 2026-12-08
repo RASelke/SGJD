@@ -46,4 +46,21 @@ Capturas de página inteira no banco de demonstração após o reset. Os dados s
 
 ## Limites da verificação
 
+<<<<<<< Updated upstream
 A rodada cobriu Edge no Windows. Firefox, Safari, auditoria formal de acessibilidade, carga, recuperação de backup e implantação institucional ficaram fora da execução. Os campos nativos de data podem seguir o idioma do navegador, como `mm/dd/yyyy` nas capturas do Edge. Os avisos do ferramental sobre cores do terminal e um lockfile fora do repositório não impediram a compilação nem a execução. O sandbox exigiu permissão para abrir o navegador e usar as portas locais.
+=======
+<<<<<<< Updated upstream
+Não foram executados testes de carga, auditoria formal de acessibilidade, validação em Firefox/Safari, antivírus ou testes institucionais de autenticação, backup e integrações. Não foi testada implantação externa. O navegador usou o build Linux de compatibilidade baixado pelo Playwright. O ferramental emitiu avisos não impeditivos de cores e de carregador de configuração Vite; não houve falha nos resultados finais.
+
+O sandbox precisou permitir subprocessos, navegador e sockets locais para executar as verificações. `npm run dev` é fornecido para desenvolvimento; o servidor efetivamente usado nos fluxos e na verificação de reinício foi `npm start`, após build.
+=======
+A rodada cobriu Edge no Windows. Firefox, Safari, auditoria formal de acessibilidade, carga, recuperação de backup e implantação institucional ficaram fora da execução. Os campos nativos de data podem seguir o idioma do navegador, como `mm/dd/yyyy` nas capturas do Edge. Os avisos do ferramental sobre cores do terminal e um lockfile fora do repositório não impediram a compilação nem a execução. O sandbox exigiu permissão para abrir o navegador e usar as portas locais.
+
+
+## Revisão das referências acadêmicas
+
+- A revisão de 08/12/2026 executou lint, verificação de tipos, build de produção e os 30 testes Vitest com sucesso. A nova execução Playwright não conseguiu iniciar o Edge headless. Os resultados registrados acima pertencem à validação anterior.
+- O catálogo do DOCX e o XLSX foram reabertos e comparados. Os dois contêm 74 IDs com as mesmas descrições e 60 vínculos D/R iguais, com RU13 ligado diretamente a RS41. Foram conferidas as Figuras 2 e 9, as sete imagens preservadas e as estruturas XML dos dois arquivos.
+- Os diagramas e as áreas editadas do XLSX foram inspecionados visualmente. A paginação final do DOCX não foi verificada porque o ambiente não disponibilizou o executável do LibreOffice.
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes

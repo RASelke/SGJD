@@ -1,16 +1,38 @@
-# Modelo de domínio e dados para o protótipo
+# Modelo de domínio e dados do SGDJ
 
-## 1. Fonte e natureza do modelo
+O [diagrama de classes](../referencias/Diagrama_Classes_SGDJ.svg) representa o modelo conceitual da especificação. A Figura 9 do [documento de requisitos](../referencias/Documentacao_Final_Completa.docx) utiliza o mesmo desenho. A persistência local usa as entidades de [schema.prisma](../prisma/schema.prisma).
 
-O arquivo `referencias/Diagrama_Classes_Rascunho.png` é o diagrama preliminar enviado pela equipe. Ele apresenta `Pessoa`, `User`, `Pedido`, `Solicitação`, `Resposta`, `Demanda`, `Documento`, `Alteração` e enumerações. A própria documentação acadêmica lista correções pendentes (associações, tipos, multiplicidades, prazos, pareceres e compras/licitações).
+## Correspondência com a implementação
 
+<<<<<<< Updated upstream
 O modelo deste documento é uma **proposta de implementação para o protótipo**, não uma afirmação de que o diagrama de classes foi formalmente aprovado. A implementação segue o recorte registrado no [mapa de cobertura](10_MAPA_DE_COBERTURA.md).
+=======
+<<<<<<< Updated upstream
+O modelo deste documento é uma **proposta de implementação para o protótipo**, não uma afirmação de que o diagrama de classes foi formalmente aprovado. A implementação deve manter o domínio simples e cobrir os requisitos RS01–RS41.
+=======
+| Conceito | Persistência e comportamento observados |
+| --- | --- |
+| `Demanda` | `Demand` mantém o código único, os dados descritivos, o tipo de processo, a data de recebimento e o estado. A atribuição atual (`contactId`) aponta para um `Contact` opcional. O responsável interno como `Usuario` é uma relação conceitual. |
+| `OrigemDemanda` | O canal e os detalhes pertencem à demanda e são gravados em `origin` e `originDetails`. O identificador externo pode ser digitado nos detalhes. O campo próprio de identificador faz parte do modelo conceitual. |
+| `VersaoPrazo` | `Deadline` grava dias, unidade, data-base, vencimento, motivo e versão anterior. Uma demanda tem zero ou mais versões. A prorrogação cria uma versão a partir do vencimento vigente sem sobrescrever a anterior (RD03). |
+| `Solicitacao` | `InformationRequest` pertence a exatamente uma demanda e aponta para um `Contact` obrigatório. Uma demanda pode ter nenhuma ou várias solicitações. `dueOn` é opcional e os alertas de pendência são calculados por `deadlineAlert` (RS26). |
+| `RespostaSolicitacao` | `Response` com `requestId` obrigatório na ação de resposta. Há zero ou um retorno principal por solicitação, com a unicidade de `requestId` e a chave composta por demanda. A resposta pode receber anexos de apoio. A ação atual também aceita tipos jurídicos e o Banco de Pareceres inclui qualquer resposta do tipo `PARECER`. |
+| `ManifestacaoJuridica` | A especificação agrupa a resposta formal, os metadados de pesquisa e a tramitação por manifestação. O protótipo grava a tramitação por demanda em `Flow`. O retorno da Procuradoria cria uma `Response` do tipo `MANIFESTACAO`. O cadastro no Banco de Pareceres cria uma `Response` do tipo `PARECER` com `keywords` e `processType`. `content` armazena o texto inserido. O fluxo tem data da etapa, destino, observações e situação da assinatura. O documento final é anexado manualmente ao dossiê. A ligação entre a etapa de assinatura e o anexo ainda está pendente. |
+| `Documento` | `Document` mantém nome original, nome armazenado, tipo, MIME, tamanho, data e `userId`. Pertence a exatamente uma demanda e pode estar associado também a uma solicitação ou resposta do mesmo dossiê. `isDocumentoAssinado` é um campo conceitual. |
+| `Usuario` e `Contato` | `User` representa o operador fictício. `Contact` representa as pessoas, setores ou campi consultados. A autoria do documento e da auditoria usa `User`. |
+| `Alteracao` | `Event` grava ação, entidade, identificador, detalhes, data/hora e autor. As ações principais gravam os eventos na mesma transação. O histórico e as versões do prazo são protegidos por gatilhos de imutabilidade. |
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
 
-## 2. Entidades recomendadas
+## Estados e valores
 
-### Pessoa
-Representa uma pessoa de contato participante do processo, inclusive destinatário/remetente ou responsável externo.
+- Os canais de origem são `EMAIL`, `MENSAGEM`, `PRESENCIAL`, `SIGAA`, `CORREIO` e `OUTRO`.
+- As situações de demanda são `ASSESSORIA`, `PROCURADORIA_AGUARDANDO_RESPOSTA`, `REITORIA_AGUARDANDO_ASSINATURA`, `CONCLUIDA`, `CANCELADA` e `ARQUIVADA`. O alerta de atraso é calculado com base no vencimento e na situação ativa.
+- As situações de solicitação são `PENDENTE`, `CONCLUIDA` e `ARQUIVADA`. A situação de assinatura é `AGUARDANDO`, `ASSINADA`, `DEVOLVIDA` ou `CANCELADA`.
+- O código usa `UTEIS` e `CORRIDOS` para as unidades `DIAS_UTEIS` e `DIAS_CORRIDOS` do modelo conceitual.
+- O código reconhece `MANIFESTACAO`, `PARECER`, `DECISAO`, `IMPUGNACAO` e `OUTRA` como classificações de `Response`. As ações específicas de tramitação e de parecer gravam os tipos `MANIFESTACAO` e `PARECER`.
 
+<<<<<<< Updated upstream
 Campos sugeridos: `id`, `nome`, `email` opcional, `instituicao`/`setor`, `campus` opcional, `observacao` opcional.
 
 ### Usuario
@@ -127,3 +149,10 @@ A condição de atraso é derivada do prazo e exibida como alerta independente d
 - Acrescentar estados de conclusão/arquivamento de demanda para atender RS05.
 - Adicionar multiplicidades e vínculos explícitos.
 - Representar histórico de prorrogações.
+<<<<<<< Updated upstream
+=======
+- Representar propostas, fornecedores, critérios de edital e avaliações para RS37–RS39.
+=======
+As divergências que afetam a demonstração estão na [rastreabilidade](IMPLEMENTACAO_RASTREABILIDADE.md) e nas [limitações](LIMITACOES_DO_PROTOTIPO.md).
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
